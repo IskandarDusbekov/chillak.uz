@@ -8,6 +8,7 @@ MALUMOT=$UY/malumot
 ENV=$UY/.env
 ODAM=chillak
 DOMEN=chillak.uz
+QULF=/run/chillak-ish.lock
 SOKET=/run/chillak/sayt.sock
 # "zz": eng oxirida o'qilsin. Birinchi o'qilgan sayt nomsiz so'rovlarni ham oladi, bu o'rinni boshqa saytdan olmaymiz
 NGINX=/etc/nginx/conf.d/zz-chillak.conf

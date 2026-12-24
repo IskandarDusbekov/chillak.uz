@@ -7,69 +7,47 @@ Ubuntu 22.04+ yoki Debian 12+ uchun. Chillak faqat o'z joylaridan foydalanadi:
 | Kod, o'yinlar, sozlama, zaxira | `/srv/chillak` |
 | Baza va foydalanuvchi | `chillak` |
 | Nginx | bitta fayl, `zz-chillak.conf` |
-| Xizmatlar | `chillak-sayt`, `chillak-bot`, `chillak-zaxira.timer` |
+| Xizmatlar | `chillak-sayt`, `chillak-bot`, `chillak-zaxira.timer`, `chillak-https.timer` |
 
 Boshqa saytlarning fayliga tegmaydi. Umumiy tomoni: Nginx qayta o'qitiladi (to'xtamaydi), yetishmagan dasturlar `apt` bilan o'rnatiladi. Sayt 900 MB xotira va 2 yadrodan ortiq ololmaydi.
 
 `SERVER_IP` o'rniga server manzilini yozing. Parol va tokenni hech kimga yubormang.
 
-## 1. Serverni tekshirish
-Hech narsani o'zgartirmaydi. Kompyuterda, loyiha papkasida:
+## Bitta buyruq
+Kompyuterda, loyiha papkasida. Oldin o'zgarishlar commit qilingan bo'lsin:
 ```powershell
-scp server/tekshir.sh root@SERVER_IP:/root/
+.venv\Scripts\python chiqar.py root@SERVER_IP
 ```
+Server parolini bir marta so'raydi. Manzil eslab qolinadi, keyingi safar:
 ```powershell
-ssh root@SERVER_IP "bash /root/tekshir.sh"
+.venv\Scripts\python chiqar.py
 ```
-Bo'sh xotira 1 GB dan, bo'sh disk 5 GB dan ko'p bo'lsin. "Hosting paneli", "Docker: bor", "Aniq IP'li listen: BOR" yoki 80-portda `nginx` dan boshqa nom chiqsa, o'rnatishdan oldin to'xtang.
 
-## 2. Domen
-Domen olingan joyda uchta A yozuvi, uchalasi ham `SERVER_IP` ga: `@`, `www`, `oyin`. AAAA yozuvi bo'lsa, o'chiring. Tarqalishi bir necha soat olishi mumkin.
+**Birinchi safar** serverni tekshiradi, to'siq bo'lsa hech narsa o'rnatmay to'xtaydi. Keyin baza, sayt, Nginx va o'yinlarni o'rnatadi.
 
-## 3. Kod
-Kod avval GitHub'ga chiqqan va repo **yopiq** bo'lishi kerak. Serverda:
+**Keyin** zaxira oladi, yangi kodni qo'yadi, sayt ochilmasa eski kodga qaytadi. Baza tuzilishi o'zgargan bo'lsa, u o'zi orqaga qaytmaydi, zaxiradan tiklanadi.
+
+**Nima ketadi:** commit qilingan kod va serverga hali bormagan o'yin kartalari fayllari bilan. Serverda bor o'yin, hisob, natija va sozlama o'zgarmaydi. O'yinning yangi versiyasi serverdagi panelda ZIP bilan yuklanadi.
+
+## Domen va HTTPS
+Domen olingan joyda uchta A yozuvi, uchalasi ham `SERVER_IP` ga: `@`, `www`, `oyin`. AAAA yozuvi bo'lsa, o'chiring.
+
+Domen yetib kelguncha "Tez orada" sahifasi turadi. Server har 20 daqiqada tekshiradi, uchala nom yetib kelishi bilan Let's Encrypt'dan bepul sertifikat olib, saytni o'zi ochadi. Buyruqni ishga tushirish Let's Encrypt shartlariga rozilik hisoblanadi. Kutmasdan tekshirish, serverda:
 ```bash
-ssh-keygen -t ed25519 -f /root/.ssh/chillak -N ""
-cat /root/.ssh/chillak.pub
-```
-Chiqqan qatorni GitHub'da repo → Settings → Deploy keys ga qo'shing, "Allow write access" belgilanmasin. Keyin:
-```bash
-mkdir -p /srv/chillak
-git clone -c core.sshCommand="ssh -i /root/.ssh/chillak" git@github.com:IskandarDusbekov/chillak.uz.git /srv/chillak/kod
+bash /srv/chillak/kod/server/https.sh
 ```
 
-## 4. O'yinlar va katalog
-Kompyuterda bitta faylga yig'iladi. Odamlar, statistika va kalitlar kirmaydi:
+## Bir marta qilinadi
+Admin ochish:
 ```powershell
-.venv\Scripts\python sayt\manage.py malumot_yig chillak-malumot.tar.gz
+ssh -t root@SERVER_IP chillak createsuperuser
 ```
-```powershell
-scp chillak-malumot.tar.gz root@SERVER_IP:/root/
-```
-
-## 5. O'rnatish
-Serverda. Bu Let's Encrypt'dan bepul HTTPS sertifikat ham oladi va uning shartlariga rozilik beradi:
-```bash
-bash /srv/chillak/kod/server/ornat.sh --malumot /root/chillak-malumot.tar.gz
-```
-Domen hali yetib kelmagan bo'lsa, skript shuni aytib to'xtaydi. Keyin qayta ishga tushiring, bu safar `--malumot` siz:
+Bot: bitta token ikki joyda ishlamaydi. Asosiy bot serverda tursin, kompyuterdagi sinov uchun @BotFather'da ikkinchi bot oching. Serverda `nano /srv/chillak/.env` ga bot nomi va tokenni yozing, keyin:
 ```bash
 bash /srv/chillak/kod/server/ornat.sh
 ```
-Admin ochish:
-```bash
-chillak createsuperuser
-```
-
-## 6. Bot
-Bitta token ikki joyda ishlamaydi. Asosiy bot serverda tursin, kompyuterdagi sinov uchun @BotFather'da ikkinchi bot oching. Serverda `nano /srv/chillak/.env` ga bot nomi va tokenni yozing, keyin `ornat.sh` ni qayta ishga tushiring.
 
 ## Keyingi ishlar
-
-**Yangi kod** (oldin zaxira qiladi, sayt ochilmasa eski kodga qaytadi):
-```bash
-bash /srv/chillak/kod/server/yangila.sh
-```
 
 **Zaxira** har kecha soat 4 larda o'zi olinadi, oxirgi 7 tasi `/srv/chillak/zaxira` da turadi. Server buzilsa, ular ham ketadi, shuning uchun haftada bir marta kompyuterga oling. Ichida maxfiy kalitlar bor:
 ```powershell
@@ -85,7 +63,7 @@ journalctl -u chillak-sayt -n 50
 1. Bir kun oldin domen yozuvlarining TTL qiymatini 300 ga tushiring.
 2. Eski serverda saytni to'xtatib, oxirgi zaxirani oling. Shu paytdan sayt yopiq turadi:
 ```bash
-systemctl disable --now chillak-sayt chillak-bot chillak-zaxira.timer
+systemctl disable --now chillak-sayt chillak-bot chillak-zaxira.timer chillak-https.timer
 bash /srv/chillak/kod/server/zaxira.sh
 ```
 3. `oxirgi.tar.gz` ni kompyuterga, undan yangi serverga `scp` qiling.
@@ -96,4 +74,4 @@ cd /root && tar -xzf oxirgi.tar.gz tikla.sh && bash tikla.sh oxirgi.tar.gz
 5. Uchta domen yozuvini yangi serverga o'zgartiring va `bash /srv/chillak/kod/server/ornat.sh` ni ishga tushiring.
 6. Sayt, kirish va bitta saqlangan o'yinni tekshiring. Eskisini bir hafta o'chirmang.
 
-Hisoblar, natijalar, o'yinlar, rasmlar va panel manzili birga ko'chadi. Yangi serverga GitHub kaliti (3-qadam) alohida qo'shiladi.
+Hisoblar, natijalar, o'yinlar, rasmlar va panel manzili birga ko'chadi. Keyingi yangilashda `chiqar.py` ga yangi server manzilini bir marta yozing.

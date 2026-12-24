@@ -248,7 +248,7 @@ Kirishsiz odam tasodifiy tashrif belgisi bilan sanaladi, shaxsiy ma'lumot olinma
 - [x] Versiyalar: yangilanish o'sha kartada chiqadi (1.0.1 xato, 1.1 yangi narsa, 2.0 katta yangilanish), alohida o'yin bo'lsagina "2-qism" kartasi ochiladi
 - [x] Natija hisobda saqlanadi: o'yinga `chillak.js` ulanadi (ZIP yuklanganda o'zi qo'shiladi), Ariq ulangan. O'yin `localStorage.setItem` ishlatishi shart
 - [ ] Registon Minorasini ham hisobda saqlashga ulash
-- [x] Serverga o'rnatish, yangilash, zaxira va ko'chirish skriptlari (`server/`), haqiqiy Linux'da hali sinalmagan
+- [x] Serverga bitta buyruq bilan chiqarish (`chiqar.py`), HTTPS domen tarqalgach o'zi yoqiladi; zaxira va ko'chirish skriptlari (`server/`), haqiqiy Linux'da hali sinalmagan
 - [x] Nginx `oyin.chillak.uz` da `Content-Security-Policy: frame-ancestors https://chillak.uz` beradi, begona sayt o'yinni o'z ichida ocholmasin
 - [x] Nginx o'yin fayllariga `Cache-Control: no-cache` beradi, aks holda yangi versiyada eski fayllar aralashib qoladi
 - [ ] Maxfiylik matnida saytda nima yozib borilishi aytiladi: tasodifiy brauzer belgisi, qurilma turi, ochilgan o'yinlar, o'ynash vaqti va hisobdagi o'yin natijasi

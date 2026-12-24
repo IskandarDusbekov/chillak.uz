@@ -24,7 +24,7 @@ CHILLAK_BOT_TOKEN=token
 .venv\Scripts\python sayt\manage.py bot
 ```
 
-Serverga o'rnatish, zaxira va ko'chirish: [server/README.md](server/README.md)
+Serverga chiqarish: `.venv\Scripts\python chiqar.py root@SERVER_IP`. O'rnatish, zaxira va ko'chirish: [server/README.md](server/README.md)
 
 Yangi `.env` kuchga kirishi uchun saytni ham qayta ishga tushiring. Bu fayl GitHub'ga chiqmaydi.
 

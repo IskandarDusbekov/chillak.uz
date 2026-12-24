@@ -1,0 +1,10 @@
+[Unit]
+Description=Chillak: domenni har 20 daqiqada tekshiradi
+
+[Timer]
+OnActiveSec=20min
+OnUnitActiveSec=20min
+OnBootSec=2min
+
+[Install]
+WantedBy=timers.target

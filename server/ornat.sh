@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 # Chillakni serverga o'rnatadi. Bir necha marta ishlatsa ham bo'ladi: borini buzmaydi.
-#   sudo bash /srv/chillak/kod/server/ornat.sh [--malumot chillak-malumot.tar.gz] [--baza baza.sql]
+# Odatda uni chiqar.py ishga tushiradi. Qo'lda: sudo bash /srv/chillak/kod/server/ornat.sh
 # Boshqa saytlarga tegmaydi: o'z foydalanuvchisi, papkasi, bazasi va bitta Nginx fayli bor.
 . "$(dirname "$(readlink -f "$0")")/umumiy.sh"
 root_kerak
-[ "$(readlink -f "$(dirname "$0")")" = "$KOD/server" ] || toxta "kod $KOD papkasida turishi kerak"
-
-ARXIV= BAZA=
+ARXIV= BAZA= TEKSHIR=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --malumot) ARXIV=$(readlink -f "$2"); [ -f "$ARXIV" ] || toxta "$2 topilmadi"; shift 2 ;;
     --baza) BAZA=$(readlink -f "$2"); [ -f "$BAZA" ] || toxta "$2 topilmadi"; shift 2 ;;
+    --faqat-tekshir) TEKSHIR=1; shift ;;
     *) toxta "noma'lum so'z: $1" ;;
   esac
 done
@@ -28,7 +27,17 @@ if command -v nginx >/dev/null; then
 elif ss -ltnH '( sport = :80 or sport = :443 )' | grep -q .; then
   toxta "80 yoki 443-portda Nginx emas, boshqa dastur turibdi. Boshqa saytlar buzilmasligi uchun to'xtadim."
 fi
+mkdir -p /srv
 [ "$(df --output=avail -m /srv | tail -n 1)" -gt 3000 ] || toxta "diskda 3 GB dan kam joy qolgan"
+if [ $TEKSHIR = 1 ]; then
+  for d in /usr/local/hestia /usr/local/vesta /usr/local/cpanel /usr/local/psa /www/server/panel /usr/local/CyberCP /usr/local/mgr5 /usr/local/fastpanel2; do
+    [ ! -e "$d" ] || toxta "serverda hosting paneli bor ($d), u Nginx sozlamasini o'zi boshqaradi"
+  done
+  [ "$(awk '/^MemAvailable/{print int($2/1024)}' /proc/meminfo)" -gt 700 ] || toxta "bo'sh xotira 700 MB dan kam"
+  echo "To'siq yo'q."
+  exit 0
+fi
+[ "$(readlink -f "$(dirname "$0")")" = "$KOD/server" ] || toxta "kod $KOD papkasida turishi kerak"
 
 ayt "Kerakli dasturlar (borlari yangilanmaydi)"
 # NEEDRESTART: Ubuntu boshqa saytlarning xizmatlarini o'zicha qayta yoqib yubormasin
@@ -102,16 +111,11 @@ manage migrate --noinput
 (cd "$KOD/sayt" && "$UY/venv/bin/python" manage.py collectstatic --noinput --clear -v 0)
 
 if [ -n "$ARXIV" ]; then
-  ayt "Kompyuterdagi o'yinlar va katalog"
-  [ "$(baza -c 'select count(*) from market_oyin')" = 0 ] || toxta "serverda o'yinlar bor, ustidan yozilmaydi"
+  ayt "O'yinlar va katalog"
   vaqtincha=$(mktemp -d); trap 'rm -rf "$vaqtincha"' EXIT
-  tar -xzf "$ARXIV" -C "$vaqtincha" --no-same-owner
-  chmod -R a+rX "$vaqtincha"
-  manage loaddata "$vaqtincha/market.json"
-  for p in oyinlar media; do
-    [ ! -d "$vaqtincha/$p" ] || cp -a "$vaqtincha/$p/." "$MALUMOT/$p/"
-  done
-  chown -R "$ODAM:$ODAM" "$MALUMOT"
+  chmod 755 "$vaqtincha"
+  install -m 644 "$ARXIV" "$vaqtincha/malumot.tar.gz"
+  manage malumot_qosh "$vaqtincha/malumot.tar.gz"
 fi
 
 ayt "Xizmatlar"
@@ -125,39 +129,10 @@ chmod 755 /usr/local/bin/chillak
 systemctl daemon-reload
 xizmatlarni_yoq
 
-ayt "Nginx"
-nginx_qoy() {
-  local eski=
-  [ ! -f "$NGINX" ] || { eski=$(mktemp); cp "$NGINX" "$eski"; }
-  sed "s|@ADMIN@|$ADMIN|g" "$KOD/server/$1" > "$NGINX"
-  if ! nginx -t; then
-    if [ -n "$eski" ]; then mv "$eski" "$NGINX"; else rm -f "$NGINX"; fi
-    toxta "Nginx sozlamani qabul qilmadi. Eski holat qaytarildi, boshqa saytlar ishlayapti."
-  fi
-  rm -f "$eski"
-  if systemctl is-active -q nginx; then systemctl reload nginx; else systemctl enable -q --now nginx; fi
-}
-CERT=/etc/letsencrypt/live/$DOMEN
-if [ ! -f "$CERT/fullchain.pem" ]; then
-  nginx_qoy nginx-http.conf
-  nginx -T 2>/dev/null | grep -F "$NGINX" >/dev/null || toxta "Nginx $NGINX faylini o'qimayapti"
-  meniki=" $(hostname -I) "; tayyor=1
-  for d in "$DOMEN" "www.$DOMEN" "oyin.$DOMEN"; do
-    ip=$(getent ahostsv4 "$d" | awk 'NR==1{print $1}')
-    case "$meniki" in *" ${ip:-yoq} "*) ;; *) echo "$d shu serverga qaramagan (hozir: ${ip:-hech qayerga})"; tayyor=0 ;; esac
-  done
-  if [ $tayyor = 0 ]; then
-    echo; echo "Sayt o'rnatildi, lekin HTTPS uchun domen kerak. Domenni yo'naltirib, shu skriptni qayta ishga tushiring."
-    exit 0
-  fi
-  pochta=()
-  [ -z "${CHILLAK_POCHTA:-}" ] && pochta=(--register-unsafely-without-email) || pochta=(-m "$CHILLAK_POCHTA")
-  certbot certonly --webroot -w "$UY/sertifikat" --cert-name "$DOMEN" -d "$DOMEN" -d "www.$DOMEN" -d "oyin.$DOMEN" \
-    --non-interactive --agree-tos "${pochta[@]}" --deploy-hook 'systemctl reload nginx'
-fi
-nginx_qoy nginx.conf
+ayt "Nginx va HTTPS"
+bash "$KOD/server/https.sh"
 
 ayt "Tayyor"
-echo "Sayt:  https://$DOMEN/"
+echo "Sayt:  https://$DOMEN/  (HTTPS yoqilgach ochiladi)"
 echo "Panel: https://$DOMEN/$ADMIN  (bu manzilni hech kimga bermang)"
-[ "$(baza -c 'select count(*) from auth_user where is_superuser')" != 0 ] || echo "Admin ochish: sudo chillak createsuperuser"
+[ "$(baza -c 'select count(*) from auth_user where is_superuser')" != 0 ] || echo "Hali admin yo'q. Serverda: chillak createsuperuser"

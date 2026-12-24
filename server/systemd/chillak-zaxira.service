@@ -3,6 +3,6 @@ Description=Chillak zaxirasi
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash /srv/chillak/kod/server/zaxira.sh
+ExecStart=/usr/bin/flock -w 1800 /run/chillak-ish.lock /bin/bash /srv/chillak/kod/server/zaxira.sh
 Nice=15
 IOSchedulingClass=idle

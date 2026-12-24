@@ -1,0 +1,8 @@
+[Unit]
+Description=Chillak: domen tarqalgach HTTPS'ni yoqadi
+After=network-online.target nginx.service
+
+[Service]
+Type=oneshot
+# Kod yangilanayotgan bo'lsa, bu safar o'tkazib yuboradi
+ExecStart=/usr/bin/flock -n -E 0 /run/chillak-ish.lock /bin/bash /srv/chillak/kod/server/https.sh
