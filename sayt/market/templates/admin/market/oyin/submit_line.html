@@ -1,0 +1,2 @@
+{% extends "admin/submit_line.html" %}
+{% block submit-row %}{{ block.super }}{# Oxirida turadi: Enter bosilsa, o'yin bilmasdan ochilib ketmasin #}{% if show_save and original.holat != "tayyor" %}<input type="submit" value="Saqlash va saytda ochish" class="default ochish" name="_ochish">{% endif %}{% endblock %}

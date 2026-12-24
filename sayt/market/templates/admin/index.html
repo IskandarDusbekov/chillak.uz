@@ -1,0 +1,31 @@
+{% extends "admin/base_site.html" %}{% load chillak %}
+{% block bodyclass %}{{ block.super }} holat-sahifa{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}<div class="ust"><h1>Umumiy holat</h1><a class="qosh" href="{% url 'admin:market_oyin_add' %}">Yangi o‘yin</a></div>{% endblock %}
+{% block content %}
+{% include "admin/_davr.html" with joriy=h.davr %}
+<dl class="sonlar">
+  <div class="jonli"><dt>Hozir o‘ynayapti</dt><dd>{{ hozir|length }}</dd></div>
+  <div><dt>Saytga kirganlar</dt><dd>{{ h.tashrif }}</dd></div>
+  <div><dt>O‘ynaganlar</dt><dd>{{ h.oynagan }}</dd></div>
+  <div><dt>O‘yin ochilgan</dt><dd>{{ h.marta }} <small>marta</small></dd></div>
+  <div><dt>Jami o‘ynalgan vaqt</dt><dd>{{ h.jami|davomiylik }}</dd></div>
+  <div><dt>O‘rtacha bir o‘yin</dt><dd>{{ h.ortacha|davomiylik }}</dd></div>
+  <div><dt>Ertasiga qaytganlar</dt><dd>{% if h.qaytgan is None %}-{% else %}{{ h.qaytgan }}%{% endif %}</dd></div>
+  <div><dt>Hisob ochganlar, jami</dt><dd>{{ hisoblar }}</dd></div>
+</dl>
+<div class="ikkita">
+<section class="quti"><h2>Har kuni o‘ynaganlar</h2>{% include "admin/_grafik.html" with g=h.kunlik %}</section>
+<section class="quti"><h2>Qaysi soatda o‘yin ochishadi</h2>{% include "admin/_grafik.html" with g=h.soatlik %}</section>
+</div>
+<section class="quti"><h2>O‘yinlar reytingi</h2><div class="siljish"><table>
+<thead><tr><th class="son">#</th><th>O‘yin</th><th class="son">Jami vaqt</th><th class="son">O‘ynaganlar</th><th class="son">Necha marta</th><th class="son">O‘rtacha</th><th class="son">Sahifasini ko‘rgan</th><th class="son">Ko‘rib boshlagan</th><th class="son">Ertasiga qaytgan</th><th class="son">Yuklagan</th></tr></thead>
+<tbody>{% for q in h.oyinlar %}<tr><td class="son orin">{{ forloop.counter }}</td><th scope="row"><a href="{% url 'admin:oyin_hisoboti' q.o.pk %}">{{ q.o.nom }}</a> <span class="holat {{ q.o.holat }}">{% if q.o.holat == "qoralama" %}Qoralama{% else %}{{ q.o.get_holat_display }}{% endif %}</span></th><td class="son"><b>{{ q.jami|davomiylik }}</b></td><td class="son">{{ q.boshlagan }}</td><td class="son">{{ q.marta }}</td><td class="son">{{ q.ortacha|davomiylik }}</td><td class="son">{{ q.korgan }}</td><td class="son">{% if q.ulush is None %}-{% else %}{{ q.ulush }}%{% endif %}</td><td class="son">{% if q.qaytgan is None %}-{% else %}{{ q.qaytgan }}%{% if q.kam %} <small>kam odam</small>{% endif %}{% endif %}</td><td class="son">{{ q.yuklagan }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="izohcha">O‘yin haqida kamida {{ h.kam_odam }} kishi o‘ynagach xulosa qiling. Kirmagan odam brauzeri bo‘yicha sanaladi, shuning uchun sonlar taxminiy. Siz admin sifatida ochganlaringiz hisobga kirmaydi.</p></section>
+{% if eng_faol is not None %}<div class="ikkita keng-chap">
+<section class="quti"><h2>Eng faol o‘yinchilar <a href="{% url 'admin:reyting' %}?davr={{ h.davr }}">To‘liq reyting</a></h2>{% include "admin/_odamlar.html" with odamlar=eng_faol %}</section>
+<section class="quti"><h2>Hozir o‘ynayapti</h2>{% if hozir %}<ul class="ishlar">{% for v, ism in hozir %}<li><a href="{% url 'admin:oyinchi' v.kim %}">{{ ism }}</a> <span>{{ v.oyin.nom }}, {{ v.soniya|davomiylik }}</span></li>{% endfor %}</ul>{% else %}<p class="yoq">Hozir hech kim o‘ynamayapti.</p>{% endif %}</section>
+</div>{% endif %}
+{% if ishlar %}<section class="quti"><h2>Nima yetishmaydi</h2><ul class="ishlar">{% for o, nima in ishlar %}<li><a href="{% url 'admin:market_oyin_change' o.pk %}">{{ o.nom }}</a> <span>{{ nima|join:", " }}</span></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}
+{% block sidebar %}{% endblock %}

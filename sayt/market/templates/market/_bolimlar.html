@@ -1,0 +1,1 @@
+<nav class="bolimlar" aria-label="Kategoriyalar">{% for b in bolimlar %}<a href="{{ b.get_absolute_url }}"{% if b == k %} aria-current="page"{% endif %}><svg class="i"><use href="#i-{{ b.belgi }}"/></svg>{{ b.nom }}</a>{% endfor %}</nav>

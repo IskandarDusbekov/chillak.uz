@@ -1,0 +1,23 @@
+{% extends "market/asos.html" %}
+{% block nom %}Kabinet | Chillak{% endblock %}
+{% block asosiy %}
+{% if hisob %}
+<header class="sarlavha odam"><div><h1>{{ hisob.ism }}</h1><p>{% if hisob.username %}@{{ hisob.username }} · {% endif %}{{ hisob.qoshilgan|date:"d.m.Y" }} dan beri Chillakda</p></div>
+<form method="post" action="{% url 'chiqish' %}">{% csrf_token %}<button class="tugma2">Chiqish</button></form></header>
+<section class="qator"><header><h2>Oxirgi o‘ynalgan</h2></header>
+{% if oynalgan %}<div class="kartalar">{% for o in oynalgan %}{% include "market/_karta.html" %}{% endfor %}</div>
+{% else %}<p class="yoq">Hali o‘yin ochmagansiz. <a href="{% url 'oyinlar' %}?tur=bepul">Bepul o‘yinlar</a></p>{% endif %}</section>
+<section class="qator"><header><h2>Sevimlilar</h2>{% if sevganlar %}<a href="{% url 'sevimlilar' %}">Barchasi <svg class="i"><use href="#i-ong"/></svg></a>{% endif %}</header>
+{% if sevganlar %}<div class="kartalar">{% for o in sevganlar|slice:":4" %}{% include "market/_karta.html" %}{% endfor %}</div>
+{% else %}<p class="yoq">O‘yin rasmidagi yulduzchani bossangiz, shu yerda turadi.</p>{% endif %}</section>
+<details class="ochirish"><summary>Hisobni o‘chirish</summary><p>Ismingiz, Telegram ID va sevimlilaringiz o‘chiriladi. Buni qaytarib bo‘lmaydi.</p>
+<form method="post" action="{% url 'hisob_ochirish' %}">{% csrf_token %}<button class="tugma2 xavfli">Butunlay o‘chirish</button></form></details>
+{% else %}
+<section class="kabinet"><div><h1>Kabinet</h1>{% if kirish_ochiq %}<p class="katta-matn">Telegram orqali kiring. Parol, SMS va telefon raqami kerak emas.</p>
+<div class="amal"><form method="post" action="{% url 'kirish' %}">{% csrf_token %}<button class="tugma"><svg class="i"><use href="#i-samolyot"/></svg>Telegram orqali kirish</button></form><a class="tugma2" href="{% url 'oyinlar' %}?tur=bepul">Kirmasdan o‘ynash</a></div>
+{% else %}<p class="katta-matn">Telegram orqali kirish hali ishga tushmagan. Ochilganda parol ham, SMS ham kerak bo‘lmaydi.</p>
+<div class="amal"><span class="tugma ochiq-emas"><svg class="i"><use href="#i-samolyot"/></svg>Tez orada</span><a class="tugma2" href="{% url 'oyinlar' %}?tur=bepul">Kirmasdan o‘ynash</a></div>{% endif %}</div>
+<svg class="chiz" aria-hidden="true"><use href="#futbolchi"/></svg></section>
+<section class="ikki"><div><h2>Kirmasdan</h2><ul><li>Bepul o‘yinlarni o‘ynash</li><li>Sevimlilarni shu brauzerda saqlash</li></ul></div><div><h2>Kirgandan keyin</h2><ul><li>Sevimlilar hamma qurilmangizda</li><li>Oxirgi o‘ynagan o‘yinlaringiz ro‘yxati</li></ul></div></section>
+{% endif %}
+{% endblock %}

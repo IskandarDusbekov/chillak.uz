@@ -1,0 +1,9 @@
+{% extends "market/asos.html" %}
+{% block nom %}{% if k %}{{ k.nom }}{% else %}Barcha o‘yinlar{% endif %} | Chillak{% endblock %}
+{% block asosiy %}
+<header class="sarlavha"><h1>{% if k %}<svg class="i"><use href="#i-{{ k.belgi }}"/></svg>{{ k.nom }}{% elif q %}“{{ q }}”{% else %}Barcha o‘yinlar{% endif %}</h1><p>{% if k %}{{ k.izoh }}{% else %}{{ oyinlar|length }} ta o‘yin{% endif %}</p></header>
+{% include "market/_bolimlar.html" %}
+<nav class="filtrlar" aria-label="Filtr">{% for kod, nom in filtrlar %}<a href="?tur={{ kod }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}"{% if kod == tur %} aria-current="true"{% endif %}>{{ nom }}</a>{% endfor %}</nav>
+{% if oyinlar %}<div class="kartalar">{% for o in oyinlar %}{% include "market/_karta.html" %}{% endfor %}</div>
+{% else %}<div class="bosh-joy"><svg class="chiz" aria-hidden="true"><use href="#odamcha"/></svg><h2>Hech narsa topilmadi</h2><p>Boshqa so‘z yozing yoki filtrni olib tashlang.</p><a class="tugma" href="{% url 'oyinlar' %}">Barcha o‘yinlar</a></div>{% endif %}
+{% endblock %}

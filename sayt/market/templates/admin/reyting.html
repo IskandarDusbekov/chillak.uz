@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}
+{% block bodyclass %}{{ block.super }} holat-sahifa{% endblock %}
+{% block content %}
+{% include "admin/_davr.html" with joriy=davr %}
+<form class="saralash"><input type="hidden" name="davr" value="{{ davr }}"><label>O‘yin <select name="oyin" onchange="this.form.submit()"><option value="">Hammasi</option>{% for o in oyinlar %}<option value="{{ o.pk }}"{% if o == oyin %} selected{% endif %}>{{ o.nom }}</option>{% endfor %}</select></label>
+<label>Kim <select name="kim" onchange="this.form.submit()"><option value="">Hamma</option><option value="kirgan"{% if kirganlar %} selected{% endif %}>Faqat hisobi borlar</option></select></label><noscript><button>Ko‘rsatish</button></noscript></form>
+<section class="quti"><h2>{% if oyin %}{{ oyin.nom }}: {% endif %}{{ s.paginator.count }} kishi, jami vaqt bo‘yicha</h2>{% include "admin/_odamlar.html" with boshi=s.start_index|add:"-1" %}{% include "admin/_sahifalar.html" %}</section>
+{% endblock %}

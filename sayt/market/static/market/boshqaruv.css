@@ -1,0 +1,75 @@
+/* Django admin'ini Chillak ko'rinishiga keltiradi */
+:root,html[data-theme=light],html[data-theme=dark]{
+  --primary:#222426;--secondary:#222426;--accent:#ffd329;--primary-fg:#f4f0e8;
+  --body-fg:#f4f0e8;--body-bg:#171819;--body-quiet-color:#a6a6a6;--body-medium-color:#d6d2ca;--body-loud-color:#fff;
+  --header-color:#f4f0e8;--header-bg:#1b1c1e;--header-link-color:#f4f0e8;--header-branding-color:#ffd329;
+  --breadcrumbs-fg:#a6a6a6;--breadcrumbs-link-fg:#d6d2ca;--breadcrumbs-bg:#1b1c1e;
+  --link-fg:#7cc0f8;--link-hover-color:#ffd329;--link-selected-fg:#ffd329;
+  --hairline-color:#2f3235;--border-color:#45484c;--error-fg:#ff8f89;
+  --message-success-bg:#1d4a2b;--message-warning-bg:#54430c;--message-error-bg:#5a2321;
+  --darkened-bg:#222426;--selected-bg:#2c2f32;--selected-row:#3a3518;
+  --button-fg:#171819;--button-bg:#ffd329;--button-hover-bg:#ffe05c;--default-button-bg:#ffd329;--default-button-hover-bg:#ffe05c;
+  --close-button-bg:#2c2f32;--close-button-hover-bg:#45484c;--delete-button-bg:#b93b36;--delete-button-hover-bg:#d04a44;
+  --object-tools-fg:#f4f0e8;--object-tools-bg:#2c2f32;--object-tools-hover-bg:#45484c;
+  --font-family-primary:Inter,system-ui,sans-serif;color-scheme:dark}
+.theme-toggle{display:none}
+h1,h2,#site-name{font-family:Nunito,Inter,sans-serif;font-weight:800}
+#content>h1,.ust h1{font-size:28px;font-weight:800}
+#header{align-items:center;gap:12px 28px;padding:10px 32px;flex-wrap:wrap}#site-name{font-size:24px;margin:0}#site-name span{color:#f4f0e8}
+.module h2,.module caption,.inline-group h2{background:#2c2f32;color:#f4f0e8}.module{border-radius:12px}
+.button,input[type=submit],input[type=button],.submit-row input,a.button,.object-tools a{border-radius:10px;font-weight:600}.submit-row{border-radius:12px}.submit-row a.deletelink{color:#fff}
+.object-tools a.addlink{background-color:#ffd329;color:#171819;background-image:none;padding-right:12px}
+input[type=text],input[type=password],input[type=url],input[type=number],textarea,select,.vTextField{border-radius:8px}
+:focus-visible{outline:2px solid #ffd329;outline-offset:2px}
+.rasmcha{display:block;border-radius:8px;height:auto}.field-rasmi{width:110px}#result_list td,#result_list th{vertical-align:middle}
+.holat{display:inline-block;padding:3px 9px;border-radius:7px;background:#2c2f32;color:#d6d2ca;font-size:13px;font-weight:600;white-space:nowrap}.holat.tayyor{background:#43c66b;color:#0c2414}.holat.tez_orada{background:#4d3f0a;color:#ffe27a}
+
+.holat-sahifa #content{width:100%;font-size:15px}.holat-sahifa #content-main{float:none;width:auto}
+.ust{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.ust h1{margin:0}
+#content a.qosh{display:flex;align-items:center;min-height:46px;padding:0 20px;border-radius:12px;background:#ffd329;color:#171819;font-weight:600}#content a.qosh:hover{background:#ffe05c}
+.davr{display:flex;gap:6px;margin:16px 0}.davr a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;color:#d6d2ca!important}.davr a:hover{background:#222426}.davr [aria-current]{background:#f4f0e8;color:#171819!important;font-weight:600}
+.sonlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0}.sonlar div,.quti{background:#222426;border-radius:14px;padding:16px 18px}
+.sonlar dt{font-weight:400;color:#a6a6a6;font-size:14px}.sonlar dd{margin:4px 0 0;font:800 32px/1.2 Nunito,sans-serif}.sonlar small{font:400 15px Inter,sans-serif}.sonlar i{font:400 17px/38px Inter,sans-serif;color:#a6a6a6}
+.quti{margin-top:16px}.quti h2{font-size:19px;margin:0 0 14px;color:#f4f0e8}.quti details{margin-top:8px}.quti summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:#a6a6a6}
+.grafik{position:relative;padding-top:22px}.grafik .eng{position:absolute;left:0;top:0;font-size:13px;color:#a6a6a6}
+.grafik ol{display:grid;grid-template-columns:repeat(var(--soni),1fr);gap:2px;height:180px;margin:0;padding:0;list-style:none;border-top:1px solid #34373a;border-bottom:1px solid #45484c}
+.grafik li{position:relative;display:flex;align-items:flex-end;justify-content:center;list-style:none;margin:0}.grafik li:hover,.grafik li:focus{background:#2c2f32}
+.grafik i{width:min(24px,80%);background:#3987e5;border-radius:4px 4px 0 0}
+.grafik .izoh{display:none;position:absolute;bottom:100%;left:50%;translate:-50%;z-index:2;padding:5px 10px;border-radius:8px;background:#f4f0e8;color:#171819;font-size:13px;white-space:nowrap}.grafik li:is(:hover,:focus) .izoh{display:block}.grafik li:first-child .izoh{left:0;translate:0}.grafik li:last-child .izoh{left:auto;right:0;translate:0}
+.oq{display:flex;justify-content:space-between;margin:6px 0 0;color:#a6a6a6;font-size:13px}
+.siljish{overflow-x:auto}.quti table{width:100%}.quti td,.quti th{font-size:14px;padding:10px;vertical-align:middle;white-space:nowrap}.quti thead th{background:none;color:#a6a6a6;font-weight:400}.quti tbody th{font-weight:600}.quti .son{text-align:right;font-variant-numeric:tabular-nums}.quti details table{max-width:260px}.quti small,.izohcha,.adminlar{color:#a6a6a6}.izohcha{margin:12px 0 0;font-size:14px;max-width:80ch}
+.ishlar{margin:0;padding:0}.ishlar li{list-style:none;display:flex;flex-wrap:wrap;gap:2px 14px;padding:10px 0;border-bottom:1px solid #2f3235;font-size:15px}.ishlar li:last-child{border:0}.ishlar a{font-weight:600;min-width:190px}.ishlar span{color:#d6d2ca}
+.adminlar{margin-top:20px}
+
+#user-tools{order:4;text-transform:none;font-size:14px;letter-spacing:0;margin:0}.object-tools a,.submit-row input{text-transform:none!important}
+#content>h1::first-letter{text-transform:uppercase}#content .submit-row a.deletelink{color:#fff;border-radius:10px}
+#user-tools button{text-transform:none;font-size:14px;letter-spacing:0}
+@media(max-width:1024px){#header{flex-direction:row;align-items:center;justify-content:flex-start}#user-tools{padding:0;margin:0;max-width:none;text-align:left}}
+.main,.main>.content,#content,#content-main,.quti{min-width:0;max-width:100%}
+#content,#header{box-sizing:border-box}
+
+/* Yon menyu: keng ekranda doim ochiq, kichigida tugma bilan */
+.i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.yon{position:fixed;z-index:30;left:0;top:0;bottom:0;width:248px;padding:18px 12px;overflow-y:auto;background:#1b1c1e;border-right:1px solid #2f3235;display:flex;flex-direction:column;gap:2px;box-sizing:border-box}
+#header .yon-nom{font:800 23px Nunito,sans-serif;color:#ffd329;padding:4px 12px 10px}.yon-nom span{color:#f4f0e8}
+.yon p{margin:14px 0 4px;padding:0 12px;font-size:13px;color:#a6a6a6}
+#header .yon a:not(.yon-nom){display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:10px;font-size:15px;color:#d6d2ca;text-decoration:none}#header .yon a:not(.yon-nom):hover{background:#2c2f32;color:#fff}
+#header .yon a[aria-current]{background:#ffd329;color:#171819;font-weight:600}#header .yon .yon-sayt{margin-top:auto}
+.yon-och{display:none}
+@media(min-width:1025px){body:has(.yon){padding-left:248px}body:has(.yon) #branding{display:none}body:has(.yon) #header{min-height:0;padding:12px 32px;justify-content:flex-end}#content{padding:24px 32px 40px}}
+@media(max-width:1024px){
+  #branding{display:flex;flex:1;align-items:center;justify-content:space-between}.yon-och{display:block;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #6b6f74;background:none;color:#f4f0e8;font:600 15px Inter,sans-serif;cursor:pointer}
+  .yon{position:static;display:none;order:3;flex:0 0 100%;width:100%;border:0;padding:0}.yon-ochiq .yon{display:flex}.yon-nom{display:none}#user-tools{flex:0 0 100%}}
+.ikkita{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.keng-chap{grid-template-columns:2fr 1fr}@media(max-width:1100px){.ikkita{grid-template-columns:minmax(0,1fr)}}
+.sonlar{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}.sonlar dd{font-size:28px}.sonlar dd.matnli{font-size:20px;line-height:34px}
+.jonli dt::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:#43c66b}
+.quti h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.quti h2 a{font:400 14px Inter,sans-serif}.quti .orin{width:34px;color:#a6a6a6}.quti td,.quti tbody th{text-transform:none}.yoq{color:#a6a6a6}
+.davr{flex-wrap:wrap}.saralash{display:flex;flex-wrap:wrap;gap:12px 20px}.saralash label{display:flex;align-items:center;gap:8px;color:#a6a6a6}.saralash select{min-height:44px;font-size:15px;color:#f4f0e8}
+.varaq{display:flex;align-items:center;gap:14px;margin-top:14px}.varaq a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#2c2f32}.holat.rad{background:#5a2321;color:#ffb3af}
+#result_list select{max-width:190px}#result_list .field-narx input{width:90px}#result_list .field-tartib input{width:56px}
+@media(max-width:480px){.sonlar{grid-template-columns:1fr 1fr}.sonlar dd{font-size:24px}}
+#header{flex-shrink:0}#header .yon-nom{font-size:21px;white-space:nowrap;color:#ffd329!important}
+#result_list .related-widget-wrapper-link{display:none}#result_list .related-widget-wrapper{display:block}
+#result_list .field-holat select{width:125px}#result_list .field-kategoriya select{width:130px}#result_list .field-tolov select{width:120px}#result_list .field-narx input{width:76px}#result_list td,#result_list th{padding:8px 7px}#result_list .field-hisobot a{white-space:nowrap}
+.submit-row input.ochish{background:#43c66b;color:#10240f}.submit-row input.ochish:hover,.submit-row input.ochish:focus{background:#5ad681}
+#versiyalar-group td.original p{display:none}#versiyalar-group tr.has_original td{padding-top:8px}

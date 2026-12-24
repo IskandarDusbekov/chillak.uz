@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Chillak
+sayt/media/
+sayt/static_yigilgan/
+sayt/eski_oyinlar/
+oyinlar/.yangi-*/
+!sayt/locale/**/*.mo
+chillak-malumot.tar.gz
+.idea/
+.chiqar

@@ -1,0 +1,34 @@
+{% load static %}<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{% block nom %}Chillak: o‘zbekcha o‘yinlar{% endblock %}</title>
+<meta name="description" content="{% block tavsif %}O‘zbekcha mustaqil o‘yinlar: brauzerda o‘ynang yoki Windows uchun yuklab oling. Bepul o‘yinlarga ro‘yxatdan o‘tish shart emas.{% endblock %}">
+<meta name="theme-color" content="#171819">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Nunito:wght@700;800;900&family=Permanent+Marker&display=swap">
+<link rel="icon" href="{% static 'market/belgi.svg' %}">
+<link rel="stylesheet" href="{% static 'market/market.css' %}">
+</head>
+<body>
+{% include "market/_belgilar.html" %}
+<a class="otla" href="#asosiy">Asosiy qismga o‘tish</a>
+<header class="tepa">
+  <a class="logo" href="{% url 'bosh' %}" aria-label="Chillak, bosh sahifa"><svg class="chiz"><use href="#odamcha"/></svg><span>CHILLAK</span></a>
+  <form class="qidiruv" action="{% url 'oyinlar' %}" role="search"><button aria-label="Qidirish"><svg class="i"><use href="#i-qidir"/></svg></button><input id="q" name="q" type="search" value="{{ q }}" placeholder="O‘yin qidirish..." aria-label="O‘yin qidirish" maxlength="60"></form>
+  <a class="tugma" href="{% url 'kabinet' %}"><svg class="i"><use href="#{% if hisob %}i-odam{% else %}i-samolyot{% endif %}"/></svg>{% if hisob %}<span class="ism">{{ hisob.ism }}</span>{% else %}Kirish{% endif %}</a>
+  <details class="menyu"><summary aria-label="Menyu"><svg class="i"><use href="#i-menyu"/></svg></summary><nav aria-label="Menyu"><a href="{% url 'oyinlar' %}">Barcha o‘yinlar</a><a href="{% url 'oyinlar' %}?tur=brauzer">Brauzerda</a><a href="{% url 'oyinlar' %}?tur=windows">Windows uchun</a><a href="{% url 'sevimlilar' %}">Sevimlilar</a><a href="{% url 'yordam' %}">Yordam</a></nav></details>
+</header>
+<main id="asosiy">{% block asosiy %}{% endblock %}</main>
+<footer class="oyoq"><p>Chillak. Mustaqil o‘zbek o‘yinlari.</p><nav aria-label="Pastki"><a href="{% url 'oyinlar' %}">Barcha o‘yinlar</a><a href="{% url 'sevimlilar' %}">Sevimlilar</a><a href="{% url 'yordam' %}">Yordam</a></nav></footer>
+<nav class="pastki" aria-label="Asosiy">
+  <a href="{% url 'bosh' %}"{% if faol == "bosh" %} aria-current="page"{% endif %}><svg class="i"><use href="#i-uy"/></svg>Bosh sahifa</a>
+  <a href="{% url 'oyinlar' %}"{% if faol == "oyinlar" %} aria-current="page"{% endif %}><svg class="i"><use href="#i-kataklar"/></svg>O‘yinlar</a>
+  <a href="{% url 'sevimlilar' %}"{% if faol == "sevimlilar" %} aria-current="page"{% endif %}><svg class="i tola"><use href="#i-yulduz"/></svg>Sevimlilar</a>
+  <a href="{% url 'kabinet' %}"{% if faol == "kabinet" %} aria-current="page"{% endif %}><svg class="i"><use href="#i-odam"/></svg>Kabinet</a>
+</nav>
+{% if hisob %}{% csrf_token %}{{ hisob.sevimli_sluglar|json_script:"hisob-sevimli" }}{% endif %}
+<script src="{% static 'market/market.js' %}"></script>
+</body>
+</html>

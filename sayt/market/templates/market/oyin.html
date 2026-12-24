@@ -1,0 +1,27 @@
+{% extends "market/asos.html" %}
+{% block nom %}{{ o.nom }} | Chillak{% endblock %}
+{% block tavsif %}{{ o.qisqa }}{% endblock %}
+{% block asosiy %}
+{% if o.holat == "qoralama" %}<p class="qoralama">Qoralama: buni faqat admin ko‘radi.</p>{% endif %}
+<section class="oyin">
+  <figure class="ekran">{% if o.banner_rasm %}<img src="{{ o.banner_rasm }}" alt="">{% else %}<svg class="chiz"><use href="#odamcha"/></svg>{% endif %}{% if o.rasm_vaqtinchalik %}<figcaption>Vaqtinchalik rasm, o‘yindan olinmagan</figcaption>{% endif %}</figure>
+  <div class="malumot">
+    <a class="yol" href="{{ o.kategoriya.get_absolute_url }}"><svg class="i"><use href="#i-{{ o.kategoriya.belgi }}"/></svg>{{ o.kategoriya.nom }}</a>
+    <h1>{{ o.nom }}</h1><p class="katta-matn">{{ o.qisqa }}</p>
+    {% include "market/_yorliqlar.html" %}
+    <div class="amal">
+      {% if o.tayyor %}{% if o.brauzer_manzil %}<a class="tugma" href="{% url 'oyna' o.slug %}"><svg class="i"><use href="#i-oyna"/></svg>O‘ynash</a>{% endif %}{% if o.windows_havola %}<a class="{% if o.brauzer_manzil %}tugma2{% else %}tugma{% endif %}" href="{% url 'yuklash' o.slug %}"><svg class="i"><use href="#i-windows"/></svg>Yuklab olish</a>{% elif o.zip_bor %}<a class="tugma2" href="{% url 'zip_yuklash' o.slug %}" data-zip><svg class="i"><use href="#i-monitor"/></svg>Yuklab olish</a>{% endif %}
+      {% else %}<span class="tugma ochiq-emas">Tez orada</span>{% endif %}
+      <button class="tugma2" type="button" data-sevimli="{{ o.slug }}" aria-pressed="false"><svg class="i"><use href="#i-yulduz"/></svg><span>Sevimlilarga</span></button>
+    </div>
+    <p class="eslatma">{% if not o.tayyor %}O‘yin hali tayyorlanyapti. Sevimlilarga qo‘shib qo‘ying, keyin oson topasiz.{% elif o.tolov == "bepul" %}Ro‘yxatdan o‘tish shart emas.{% elif o.tolov == "qisman" %}Bepul qismi uchun ro‘yxatdan o‘tish shart emas.{% endif %} Yosh: {{ o.yosh }}+{% with v=versiyalar.0 %}{% if v %}<br><a href="#yangiliklar">Versiya {{ v.raqam }}</a>, {{ v.chiqqan|date:"d.m.Y" }}{% endif %}{% endwith %}</p>
+    {% if o.tayyor and o.zip_bor and not o.windows_havola %}<details class="yuklash-yoli" id="yuklash-yoli"><summary>Yuklab olgandan keyin qanday ochiladi?</summary><ol><li>Yuklangan <b>{{ o.slug }}{% if versiyalar %}-{{ versiyalar.0.raqam }}{% endif %}.zip</b> ustiga o‘ng tugmani bosib, “Extract All” (“Извлечь все”) ni tanlang.</li><li>Ochilgan papkadagi <b>index.html</b> ni ikki marta bosing.</li></ol><p>Bu kompyuter uchun. Telefonda “O‘ynash” tugmasini bosing.</p></details>{% endif %}
+  </div>
+</section>
+{% if o.skrinshotlar.all %}<section class="qator"><header><h2>O‘yindan rasmlar</h2></header><div class="lenta" tabindex="0">{% for s in o.skrinshotlar.all %}<img src="{{ s.rasm.url }}" alt="{{ s.izoh }}" loading="lazy">{% endfor %}</div></section>{% endif %}
+{% if o.tavsif or o.qadamlar %}<section class="ikki">{% if o.tavsif %}<div><h2>O‘yin haqida</h2>{{ o.tavsif|linebreaks }}</div>{% endif %}{% if o.qadamlar %}<div><h2>Boshqaruv</h2><ol>{% for q in o.qadamlar %}<li>{{ q }}</li>{% endfor %}</ol></div>{% endif %}</section>{% endif %}
+{% if versiyalar %}<section class="versiyalar" id="yangiliklar"><h2>Nima yangilandi</h2>
+{% include "market/_versiya.html" with v=versiyalar.0 %}
+{% if versiyalar|length > 1 %}<details><summary>Oldingi versiyalar</summary>{% for v in versiyalar|slice:"1:" %}{% include "market/_versiya.html" %}{% endfor %}</details>{% endif %}</section>{% endif %}
+{% if boshqalar %}<section class="qator"><header><h2>O‘xshash o‘yinlar</h2><a href="{% url 'oyinlar' %}">Barchasi <svg class="i"><use href="#i-ong"/></svg></a></header><div class="kartalar">{% for o in boshqalar %}{% include "market/_karta.html" %}{% endfor %}</div></section>{% endif %}
+{% endblock %}

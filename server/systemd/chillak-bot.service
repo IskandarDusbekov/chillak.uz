@@ -1,0 +1,21 @@
+[Unit]
+Description=Chillak Telegram boti
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=chillak
+Group=chillak
+WorkingDirectory=/srv/chillak/kod/sayt
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/srv/chillak/venv/bin/python manage.py bot
+Restart=always
+RestartSec=15
+MemoryMax=200M
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

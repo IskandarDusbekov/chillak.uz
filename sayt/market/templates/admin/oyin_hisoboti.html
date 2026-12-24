@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}{% load chillak %}
+{% block bodyclass %}{{ block.super }} holat-sahifa{% endblock %}
+{% block content_title %}<div class="ust"><h1>{{ o.nom }}</h1><a class="qosh" href="{% url 'admin:market_oyin_change' o.pk %}">O‘yinni boshqarish</a></div>{% endblock %}
+{% block content %}
+{% include "admin/_davr.html" with joriy=davr %}
+<dl class="sonlar"><div><dt>Jami o‘ynalgan vaqt</dt><dd>{{ q.jami|davomiylik }}</dd></div><div><dt>O‘ynaganlar</dt><dd>{{ q.boshlagan }}</dd></div><div><dt>O‘yin ochilgan</dt><dd>{{ q.marta }} <small>marta</small></dd></div><div><dt>O‘rtacha bir o‘yin</dt><dd>{{ q.ortacha|davomiylik }}</dd></div><div><dt>Sahifasini ko‘rgan</dt><dd>{{ q.korgan }}</dd></div><div><dt>Ko‘rib boshlagan</dt><dd>{% if q.ulush is None %}-{% else %}{{ q.ulush }}%{% endif %}</dd></div><div><dt>Ertasiga qaytgan</dt><dd>{% if q.qaytgan is None %}-{% else %}{{ q.qaytgan }}%{% endif %}</dd></div><div><dt>Yuklagan</dt><dd>{{ q.yuklagan }}</dd></div></dl>
+<div class="ikkita"><section class="quti"><h2>Har kuni o‘ynaganlar</h2>{% include "admin/_grafik.html" with g=h.kunlik %}</section><section class="quti"><h2>Qaysi soatda ochishadi</h2>{% include "admin/_grafik.html" with g=h.soatlik %}</section></div>
+<section class="quti"><h2>Eng ko‘p o‘ynaganlar <a href="{% url 'admin:reyting' %}?davr={{ davr }}&amp;oyin={{ o.pk }}">To‘liq reyting</a></h2>{% include "admin/_odamlar.html" with bitta=1 %}</section>
+{% endblock %}

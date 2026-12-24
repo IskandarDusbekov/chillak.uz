@@ -1,0 +1,4 @@
+{% if g.eng %}<div class="grafik" style="--soni:{{ g.ustunlar|length }}"><span class="eng">{{ g.eng }}</span><ol>{% for u in g.ustunlar %}<li tabindex="0" aria-label="{{ u.nom }}: {{ u.soni }}"><span class="izoh"><b>{{ u.soni }}</b> {{ u.nom }}</span><i style="height:{{ u.balandlik }}%"></i></li>{% endfor %}</ol>
+<p class="oq"><span>{{ g.ustunlar.0.nom }}</span><span>{% with x=g.ustunlar|last %}{{ x.nom }}{% endwith %}</span></p></div>
+<details><summary>Jadval ko‘rinishida</summary><table><tbody>{% for u in g.ustunlar %}<tr><th scope="row">{{ u.nom }}</th><td class="son">{{ u.soni }}</td></tr>{% endfor %}</tbody></table></details>
+{% else %}<p class="yoq">Bu davrda hali hech kim o‘ynamagan.</p>{% endif %}

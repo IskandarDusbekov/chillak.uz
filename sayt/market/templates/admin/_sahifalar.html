@@ -1,0 +1,1 @@
+{% load chillak %}{% if s.paginator.num_pages > 1 %}<nav class="varaq" aria-label="Sahifalar">{% if s.has_previous %}<a href="{% manzil sahifa=s.previous_page_number %}">Oldingi</a>{% endif %}<span>{{ s.number }} / {{ s.paginator.num_pages }}</span>{% if s.has_next %}<a href="{% manzil sahifa=s.next_page_number %}">Keyingi</a>{% endif %}</nav>{% endif %}

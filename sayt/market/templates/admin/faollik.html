@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}{% load chillak %}
+{% block bodyclass %}{{ block.super }} holat-sahifa{% endblock %}
+{% block content %}
+{% include "admin/_davr.html" with joriy=davr %}
+<form class="saralash"><input type="hidden" name="davr" value="{{ davr }}">
+<label>Nima qildi <select name="tur" onchange="this.form.submit()"><option value="">Hammasi</option>{% for k, n in turlar %}<option value="{{ k }}"{% if k == tur %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label><label>O‘yin <select name="oyin" onchange="this.form.submit()"><option value="">Hammasi</option>{% for o in oyinlar %}<option value="{{ o.pk }}"{% if o == oyin %} selected{% endif %}>{{ o.nom }}</option>{% endfor %}</select></label><noscript><button>Ko‘rsatish</button></noscript></form>
+<section class="quti"><h2>{{ s.paginator.count }} ta yozuv</h2>{% if voqealar %}<div class="siljish"><table><thead><tr><th>Vaqt</th><th>Kim</th><th>Nima qildi</th><th>O‘yin</th><th class="son">Qancha o‘ynadi</th><th>Qurilma</th></tr></thead>
+<tbody>{% for v, ism in voqealar %}<tr><td>{{ v.vaqt|date:"d.m.Y H:i" }}</td><th scope="row"><a href="{% url 'admin:oyinchi' v.kim %}">{{ ism }}</a></th><td>{{ v.get_tur_display }}</td><td>{{ v.oyin.nom|default:"-" }}</td><td class="son">{{ v.soniya|davomiylik }}</td><td>{{ v.qurilma|default:"-" }}</td></tr>{% endfor %}</tbody></table></div>{% include "admin/_sahifalar.html" %}{% else %}<p class="yoq">Bunday yozuv yo‘q.</p>{% endif %}</section>
+{% endblock %}

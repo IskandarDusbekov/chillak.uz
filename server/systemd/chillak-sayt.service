@@ -1,0 +1,25 @@
+[Unit]
+Description=Chillak sayti
+After=network.target postgresql.service
+
+[Service]
+User=chillak
+Group=chillak
+WorkingDirectory=/srv/chillak/kod/sayt
+# Bitta jarayon: kirish urinishlari hisobi xotirada turadi, jarayonlar ko'paysa cheklov ham ko'payib ketadi
+ExecStart=/srv/chillak/venv/bin/gunicorn chillak.wsgi --bind unix:/run/chillak/sayt.sock --workers 1 --threads 12 --timeout 120 --max-requests 5000 --access-logfile /dev/null
+RuntimeDirectory=chillak
+RuntimeDirectoryMode=0755
+Restart=always
+RestartSec=3
+# Boshqa saytlarga xalaqit bermasin
+MemoryMax=900M
+CPUQuota=200%
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/chillak/malumot
+
+[Install]
+WantedBy=multi-user.target

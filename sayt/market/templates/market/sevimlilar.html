@@ -1,0 +1,7 @@
+{% extends "market/asos.html" %}
+{% block nom %}Sevimlilar | Chillak{% endblock %}
+{% block asosiy %}
+<header class="sarlavha"><h1>Sevimlilar</h1><p>{% if hisob %}Hisobingizda saqlanadi, boshqa qurilmada ham ko‘rinadi.{% else %}Shu brauzerda saqlanadi, hisob kerak emas.{% endif %}</p></header>
+<div class="kartalar" id="sevimlilar" hidden>{% for o in oyinlar %}{% include "market/_karta.html" %}{% endfor %}</div>
+<div class="bosh-joy" id="sevimli-yoq"><svg class="chiz" aria-hidden="true"><use href="#odamcha"/></svg><h2>Hali sevimli o‘yin yo‘q</h2><p>O‘yin rasmidagi yulduzchani bossangiz, shu yerda turadi.</p><a class="tugma" href="{% url 'oyinlar' %}">O‘yin tanlash</a></div>
+{% endblock %}

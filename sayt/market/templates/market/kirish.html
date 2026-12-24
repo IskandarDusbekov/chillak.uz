@@ -1,0 +1,17 @@
+{% extends "market/asos.html" %}
+{% block nom %}Kirish | Chillak{% endblock %}
+{% block asosiy %}
+<section class="kirish" id="kirish" data-holat="{% url 'kirish_holati' %}">
+<h1>Telegram orqali kirish</h1>
+<div id="kirish-kut">
+<p class="katta-matn">Botda shu raqamni tanlang:</p>
+<p class="raqam">{{ sorov.raqam }}</p>
+<a class="tugma" href="{{ havola }}" target="_blank" rel="noopener"><svg class="i"><use href="#i-samolyot"/></svg>Telegramni ochish</a>
+<ol><li>Botda “Start”ni bosing</li><li>Uchta raqamdan yuqoridagisini tanlang</li><li>Shu sahifaga qayting, sayt o‘zi ochiladi</li></ol>
+<p class="eslatma" role="status">Tasdiqlashingizni kutyapmiz. Havola 5 daqiqa ishlaydi.</p>
+</div>
+<div id="kirish-xato" role="alert" hidden><p class="katta-matn"></p></div>
+<div class="amal"><form method="post" action="{% url 'kirish' %}" id="kirish-qayta" hidden>{% csrf_token %}<button class="tugma">Qayta boshlash</button></form><a class="tugma2" href="{% url 'kabinet' %}">Bekor qilish</a></div>
+<form method="post" action="{% url 'kirish_tugat' %}" id="kirish-tugat" hidden>{% csrf_token %}<input type="hidden" name="sevimlilar"></form>
+</section>
+{% endblock %}

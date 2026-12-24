@@ -1,0 +1,572 @@
+import io
+import json
+import shutil
+import tempfile
+import zipfile
+from datetime import timedelta
+from pathlib import Path
+
+from django.conf import settings
+from django.contrib.auth.models import User
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from . import bot, statistika
+from .models import Hisob, Kategoriya, KirishSorovi, Oyin, Saqlash, Voqea
+
+
+class MarketTest(TestCase):
+    fixtures = ["boshlangich"]
+
+    def tayyorla(self, slug="ariq"):
+        o = Oyin.objects.get(slug=slug)
+        o.holat, o.brauzer_havola = "tayyor", f"https://oyin.chillak.uz/{slug}/"
+        o.full_clean()
+        o.save()
+        return o
+
+    def test_hamma_sahifa_ochiladi(self):
+        manzillar = ["/", "/yordam/", "/oyinlar/", "/sevimlilar/", "/men/"]
+        manzillar += [x.get_absolute_url() for x in [*Kategoriya.objects.all(), *Oyin.objects.all()]]
+        for m in manzillar:
+            self.assertEqual(self.client.get(m).status_code, 200, m)
+        self.assertEqual(self.client.get("/o/yoq/").status_code, 404)
+
+    def test_qoralama_hech_qayerda_korinmaydi(self):
+        Oyin.objects.filter(kategoriya__slug="dam-olish").update(holat="qoralama")
+        for m in ["/", "/oyinlar/", "/sevimlilar/"]:
+            self.assertNotContains(self.client.get(m), "/o/ariq/")
+        self.assertNotContains(self.client.get("/"), "/k/dam-olish/")
+        for m in ["/o/ariq/", "/o/ariq/oyna/", "/k/dam-olish/"]:
+            self.assertEqual(self.client.get(m).status_code, 404, m)
+
+    def topilgan(self, **q):
+        return {o.slug for o in self.client.get("/oyinlar/", q).context["oyinlar"]}
+
+    def test_qidiruv_tutuq_belgisiga_qaramaydi(self):
+        for q in ["ipak yo'li", "ipak yo‘li", "IPAK YOLI", "yoʻli"]:
+            self.assertEqual(self.topilgan(q=q), {"ipak-yoli"}, q)
+        self.assertEqual(self.topilgan(q="bunaqasi yoq"), set())
+
+    def test_filtr(self):
+        self.assertEqual(self.topilgan(tur="windows"), {"amir-temur"})
+        self.assertNotIn("amir-temur", self.topilgan(tur="bepul"))
+        self.assertEqual(len(self.topilgan(tur="xato")), 8)
+
+    def test_tayyor_oyinga_havola_shart(self):
+        o = Oyin.objects.get(slug="ariq")
+        o.holat = "tayyor"
+        with self.assertRaises(ValidationError):
+            o.full_clean()
+
+    def test_oyna_faqat_tayyor_oyinda_ochiladi_va_sanaydi(self):
+        self.assertRedirects(self.client.get("/o/ariq/oyna/"), "/o/ariq/")
+        self.assertNotContains(self.client.get("/o/ariq/"), "/o/ariq/oyna/")
+        self.assertNotContains(self.client.get("/"), "Eng ko‘p o‘ynalgan")
+        self.tayyorla()
+        self.assertContains(self.client.get("/o/ariq/"), "/o/ariq/oyna/")
+        self.assertContains(self.client.get("/o/ariq/oyna/"), 'src="https://oyin.chillak.uz/ariq/"')
+        self.assertEqual(Oyin.objects.get(slug="ariq").ochilgan, 1)
+        self.assertContains(self.client.get("/"), "Eng ko‘p o‘ynalgan")
+
+    def test_boshlangich_oyinlarda_rasm_bor(self):
+        for o in Oyin.objects.all():
+            self.assertTrue(o.muqova_rasm, o.slug)
+        self.assertIn("registon-minorasi-banner", Oyin.objects.get(slug="registon-minorasi").banner_rasm)
+
+    def test_registon_minorasi_ulangan(self):
+        o = Oyin.objects.get(slug="registon-minorasi")
+        o.full_clean()
+        self.assertContains(self.client.get("/"), "/o/registon-minorasi/oyna/")
+        self.assertContains(self.client.get("/o/registon-minorasi/oyna/"), f'src="{settings.OYIN_MANZIL}registon-minorasi/"')
+        tayyorlar = Oyin.objects.filter(holat="tayyor").values_list("slug", flat=True)
+        self.assertEqual(list(tayyorlar), ["registon-minorasi"])
+
+    def test_registon_minorasi_internetsiz_ishlaydi(self):
+        matn = (settings.OYIN_PAPKA / "registon-minorasi/index.html").read_text(encoding="utf8")
+        self.assertNotRegex(matn, r"(src|href)=[\"']?(https?:)?//|url\([\"']?https?:")
+
+
+def zip_yasa(**fayllar):
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        for nom, matn in fayllar.items():
+            z.writestr(nom, matn)
+    return SimpleUploadedFile("oyin.zip", b.getvalue())
+
+
+@override_settings(BOT_TOKEN="sinov", BOT_NOMI="chillak_sinov_bot")
+class KirishTest(TestCase):
+    fixtures = ["boshlangich"]
+
+    def setUp(self):
+        cache.clear()
+        self.yuborilgan = []
+
+    def boshla(self):
+        self.client.post("/men/kirish/")
+        r = self.client.get("/men/kirish/")
+        return r.context["sorov"], r.context["havola"].split("start=")[1]
+
+    def bot(self, u):
+        bot.yangilanish(u, lambda usul, **m: self.yuborilgan.append((usul, m)))
+        return self.yuborilgan[-1][1].get("text", "")
+
+    def start(self, token, kim=7):
+        xabar = {"from": {"id": kim, "first_name": "Aziz"}, "chat": {"id": kim, "type": "private"}, "text": f"/start {token}"}
+        return self.bot({"message": xabar})
+
+    def bos(self, malumot, kim=7):
+        return self.bot(
+            {
+                "callback_query": {
+                    "id": "1",
+                    "from": {"id": kim, "first_name": "Aziz", "username": "aziz"},
+                    "data": malumot,
+                    "message": {"chat": {"id": kim}, "message_id": 1},
+                }
+            }
+        )
+
+    def tugat(self, **m):
+        self.client.post("/men/kirish/tugat/", m)
+        return self.client.session.get("hisob")
+
+    def kir(self, **m):
+        s, token = self.boshla()
+        self.start(token)
+        self.bos(f"{s.pk}:{s.raqam}")
+        return self.tugat(**m)
+
+    def test_togri_raqam_bilan_kiradi(self):
+        s, token = self.boshla()
+        self.assertNotIn(token, str(KirishSorovi.objects.values()))
+        self.assertIsNone(self.tugat())
+        self.assertIn("Chillak saytiga kirilmoqda", self.start(token))
+        self.assertIsNone(self.tugat())
+        self.assertIn("Tayyor", self.bos(f"{s.pk}:{s.raqam}"))
+        self.assertEqual(self.client.get("/men/kirish/holat/").json(), {"holat": "tasdiqlandi"})
+        self.assertTrue(self.tugat(sevimlilar='["ariq", "yoq-oyin", 5]'))
+        self.assertContains(self.client.get("/men/"), "Aziz")
+        self.assertEqual(Hisob.objects.get().sevimli_sluglar, ["ariq"])
+
+    def test_notogri_raqam_va_bu_men_emas_bekor_qiladi(self):
+        for tanlov in ("xato", "0"):
+            s, token = self.boshla()
+            self.start(token)
+            if tanlov == "xato":
+                tanlov = next(v for v in s.variantlar if v != s.raqam)
+            self.bos(f"{s.pk}:{tanlov}")
+            self.bos(f"{s.pk}:{s.raqam}")
+            self.assertEqual(self.client.get("/men/kirish/holat/").json(), {"holat": "rad"})
+            self.assertIsNone(self.tugat())
+
+    def test_boshqa_odam_va_boshqa_brauzer_foydalana_olmaydi(self):
+        s, token = self.boshla()
+        self.start(token)
+        self.assertEqual(self.start(token, kim=8), bot.ESKIRGAN)
+        self.assertEqual(self.bos(f"{s.pk}:{s.raqam}", kim=8), bot.ESKIRGAN)
+        self.bos(f"{s.pk}:{s.raqam}")
+        begona = self.client_class()
+        begona.post("/men/kirish/tugat/")
+        self.assertIsNone(begona.session.get("hisob"))
+        self.assertTrue(self.tugat())
+        self.client.post("/men/chiqish/")
+        self.assertIsNone(self.tugat())
+
+    def test_eskirgan_havola(self):
+        s, token = self.boshla()
+        KirishSorovi.objects.update(vaqt=timezone.now() - timedelta(minutes=6))
+        self.assertEqual(self.start(token), bot.ESKIRGAN)
+        self.assertEqual(self.client.get("/men/kirish/holat/").json(), {"holat": "eskirdi"})
+
+    def test_bloklangan_darrov_chiqib_ketadi(self):
+        self.kir()
+        Hisob.objects.update(bloklangan=True)
+        self.assertNotContains(self.client.get("/men/"), "Aziz")
+        self.kir()
+        self.assertNotContains(self.client.get("/men/"), "Aziz")
+
+    def test_sevimli_va_hisobni_ochirish(self):
+        self.assertEqual(self.client.post("/men/sevimli/", {"slug": "ariq", "bor": 1}).status_code, 403)
+        self.kir()
+        self.client.post("/men/sevimli/", {"slug": "ariq", "bor": 1})
+        self.assertContains(self.client.get("/men/"), 'data-slug="ariq"')
+        self.client.post("/men/sevimli/", {"slug": "ariq", "bor": 0})
+        self.assertNotContains(self.client.get("/men/"), 'data-slug="ariq"')
+        self.client.get("/o/registon-minorasi/oyna/")
+        self.assertContains(self.client.get("/men/"), 'data-slug="registon-minorasi"')
+        self.client.post("/men/ochirish/")
+        self.assertFalse(Hisob.objects.exists())
+        self.assertIsNone(Voqea.objects.get(tur="oynadi").hisob)
+
+    def test_kop_urinish_toxtatiladi(self):
+        kodlar = [self.client.post("/men/kirish/").status_code for _ in range(11)]
+        self.assertEqual(kodlar[-2:], [302, 429])
+
+    @override_settings(BOT_TOKEN="")
+    def test_bot_sozlanmagan_bolsa_kirish_yopiq(self):
+        self.assertContains(self.client.get("/men/"), "hali ishga tushmagan")
+        self.client.post("/men/kirish/")
+        self.assertFalse(KirishSorovi.objects.exists())
+
+
+class BoshqaruvTest(TestCase):
+    fixtures = ["boshlangich"]
+
+    def setUp(self):
+        cache.clear()
+        self.admin = User.objects.create_superuser("sinov")
+        papka = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, papka)
+        sozlama = override_settings(OYIN_PAPKA=papka / "oyinlar", ESKI_OYINLAR=papka / "eski")
+        sozlama.enable()
+        self.addCleanup(sozlama.disable)
+
+    def manzil(self, nom, *a):
+        return reverse(f"admin:{nom}", args=a)
+
+    def test_begona_va_oyinchi_kira_olmaydi(self):
+        for nom in ("index", "market_oyin_changelist", "market_hisob_changelist"):
+            self.assertEqual(self.client.get(self.manzil(nom)).status_code, 302)
+
+    def test_sahifalar_ochiladi(self):
+        self.client.force_login(self.admin)
+        ariq = Oyin.objects.get(slug="ariq")
+        for m in (
+            self.manzil("index") + "?davr=30",
+            self.manzil("market_oyin_changelist"),
+            self.manzil("market_oyin_add"),
+            self.manzil("market_oyin_change", ariq.pk),
+            self.manzil("market_kategoriya_changelist"),
+            self.manzil("market_hisob_changelist"),
+        ):
+            self.assertEqual(self.client.get(m).status_code, 200, m)
+
+    def saqla(self, o, **m):
+        self.client.force_login(self.admin)
+        maydonlar = ["nom", "holat", "qisqa", "tavsif", "boshqaruv", "yosh", "tolov", "tartib"]
+        malumot = {k: getattr(o, k) for k in maydonlar} | {
+            "kategoriya": o.kategoriya_id,
+            "brauzerda": "on",
+            "versiyalar-TOTAL_FORMS": 0,
+            "versiyalar-INITIAL_FORMS": 0,
+            "skrinshotlar-TOTAL_FORMS": 0,
+            "skrinshotlar-INITIAL_FORMS": 0,
+        }
+        return self.client.post(self.manzil("market_oyin_change", o.pk), malumot | m)
+
+    def test_zip_bilan_oyin_qoyiladi_va_almashadi(self):
+        o = Oyin.objects.get(slug="ariq")
+        self.assertEqual(self.saqla(o, holat="tayyor").status_code, 200)
+        self.assertEqual(self.saqla(o, holat="tayyor", fayl=zip_yasa(**{"ariq/index.html": "1", "ariq/a/b.js": "x"})).status_code, 302)
+        o.refresh_from_db()
+        self.assertTrue(o.tayyor)
+        self.assertEqual((settings.OYIN_PAPKA / "ariq/a/b.js").read_text(), "x")
+        self.saqla(o, fayl=zip_yasa(**{"index.html": "2"}))
+        self.assertEqual((settings.OYIN_PAPKA / "ariq/index.html").read_text(), "2")
+        self.assertFalse((settings.OYIN_PAPKA / "ariq/a").exists())
+        self.assertEqual((settings.ESKI_OYINLAR / "ariq/index.html").read_text(), "1")
+        self.assertEqual([p.name for p in settings.OYIN_PAPKA.iterdir()], ["ariq"])
+
+    def test_xavfli_zip_rad_etiladi(self):
+        o = Oyin.objects.get(slug="ariq")
+        yomonlar = [
+            zip_yasa(**{"index.html": "", "../tashqari.js": ""}),
+            zip_yasa(**{"index.html": "", "C:/a.js": ""}),
+            zip_yasa(**{"index.html": "", "virus.exe": ""}),
+            zip_yasa(**{"boshqa.html": ""}),
+            zip_yasa(**{"index.html": b"0" * (51 * 1024 * 1024)}),
+            SimpleUploadedFile("oyin.zip", b"zip emas"),
+        ]
+        for z in yomonlar:
+            r = self.saqla(o, fayl=z)
+            self.assertEqual(r.status_code, 200)
+            self.assertTrue(r.context["adminform"].form.errors["fayl"])
+        self.assertFalse(settings.OYIN_PAPKA.exists())
+
+    def test_holat_amali_havolasiz_oyinni_ochmaydi(self):
+        self.client.force_login(self.admin)
+        o = Oyin.objects.get(slug="ariq")
+        for amal, kutilgan in (("tayyor_qil", "tez_orada"), ("yashir", "qoralama")):
+            self.client.post(self.manzil("market_oyin_changelist"), {"action": amal, "_selected_action": [o.pk]})
+            o.refresh_from_db()
+            self.assertEqual(o.holat, kutilgan)
+        self.assertContains(self.client.get("/o/ariq/"), "faqat admin")
+
+    def test_admin_ochgani_sanalmaydi(self):
+        self.client.force_login(self.admin)
+        self.client.get("/")
+        self.client.get("/o/ariq/")
+        self.assertFalse(Voqea.objects.exists())
+
+    def test_oynash_vaqti(self):
+        Oyin.objects.filter(slug="ariq").update(holat="tayyor", brauzer_havola="https://oyin.chillak.uz/ariq/")
+        v = self.client.get("/o/ariq/oyna/").context["voqea"]
+        self.assertEqual(self.client_class().post(f"/vaqt/{v.pk}/", {"soniya": 60}).status_code, 404)
+        Voqea.objects.update(vaqt=timezone.now() - timedelta(minutes=2))
+        for soniya in ("60", "30", "yolgon"):
+            self.client.post(f"/vaqt/{v.pk}/", {"soniya": soniya})
+        v.refresh_from_db()
+        self.assertEqual(v.soniya, 60)
+        self.client.post(f"/vaqt/{v.pk}/", {"soniya": 999999})
+        v.refresh_from_db()
+        self.assertLess(v.soniya, 130)
+
+    def test_hisobot(self):
+        Oyin.objects.filter(slug="ariq").update(holat="tayyor")
+        o = Oyin.objects.get(slug="ariq")
+
+        def voqea(kim, kun, tur="oynadi", soniya=0):
+            v = Voqea.objects.create(tur=tur, oyin=o, mehmon=kim, soniya=soniya)
+            Voqea.objects.filter(pk=v.pk).update(vaqt=timezone.now() - timedelta(days=kun))
+
+        voqea("a", 5, "sahifa")
+        voqea("a", 5, soniya=60)
+        voqea("a", 4, soniya=180)
+        voqea("b", 5, "sahifa")
+        voqea("b", 5)
+        voqea("d", 3, "sahifa")
+        voqea("e", 1)  # ertasi hali tugamagan, qaytish ulushiga kirmaydi
+        voqea("f", 20)
+        voqea("f", 3)  # eski o'yinchi, bu davrda yangi emas
+        h = statistika.hisobot(7)
+        q = h["oyinlar"][0]
+        self.assertEqual((h["tashrif"], h["oynagan"], h["ortacha"], h["qaytgan"]), (5, 4, 120, 50))
+        self.assertEqual((q["korgan"], q["boshlagan"], q["ulush"], q["kam"]), (3, 4, 67, True))
+        self.assertEqual([u["soni"] for u in h["kunlik"]["ustunlar"]], [0, 2, 1, 1, 0, 1, 0])
+
+    def test_reyting_va_oyinchi_sahifalari(self):
+        ariq, registon = Oyin.objects.get(slug="ariq"), Oyin.objects.get(slug="registon-minorasi")
+        aziz = Hisob.objects.create(telegram_id=7, ism="<b>Aziz</b>")
+        m1, m2 = "a" * 32, "b" * 32
+
+        def oynadi(oyin, mehmon, soniya, hisob=None, kun=0, tur="oynadi"):
+            v = Voqea.objects.create(tur=tur, oyin=oyin, mehmon=mehmon, soniya=soniya, hisob=hisob)
+            Voqea.objects.filter(pk=v.pk).update(vaqt=timezone.now() - timedelta(days=kun))
+            return v
+
+        oynadi(ariq, m1, 100, aziz)
+        oynadi(registon, m2, 300, aziz)  # boshqa qurilmasi, lekin o'sha odam
+        jonli = oynadi(ariq, m1, 50)
+        oynadi(ariq, m2, 9000, kun=40)
+        oynadi(None, m1, 0, aziz, tur="kirdi")
+        q = statistika.odamlar(statistika.reyting(30), 30)
+        self.assertEqual([(x["jami"], x["marta"], x["oyinlar"], x["sevimli"]) for x in q], [(400, 2, 2, "Registon Minorasi"), (50, 1, 1, "Ariq")])
+        self.assertEqual(statistika.reyting(0)[0]["jami"], 9000)
+        self.assertEqual([x["jami"] for x in statistika.reyting(30, ariq)], [100, 50])
+        self.assertEqual(statistika.reyting(30, kirganlar=True).count(), 1)
+        self.assertEqual(statistika.hisobot(0)["jami"], 9450)
+
+        self.assertEqual(statistika.hozir_oynayotganlar(), [])
+        self.client.cookies["mehmon"] = m1
+        self.client.post(f"/vaqt/{jonli.pk}/", {"soniya": 51})
+        self.assertEqual([v.pk for v, _ in statistika.hozir_oynayotganlar()], [jonli.pk])
+
+        sahifalar = [
+            self.manzil("index") + "?davr=0",
+            self.manzil("reyting") + f"?davr=0&oyin={ariq.pk}&kim=kirgan",
+            self.manzil("faollik") + "?tur=kirdi",
+            self.manzil("oyinchi", aziz.pk),
+            self.manzil("oyinchi", m1),
+            self.manzil("oyin_hisoboti", ariq.pk),
+            self.manzil("market_hisob_changelist"),
+        ]
+        for m in sahifalar:
+            self.assertEqual(self.client.get(m).status_code, 302, m)
+        self.client.force_login(User.objects.create_user("yordamchi", is_staff=True))
+        self.assertEqual(self.client.get(sahifalar[0]).status_code, 200)
+        for m in sahifalar[1:]:
+            self.assertEqual(self.client.get(m).status_code, 403, m)
+        self.client.force_login(self.admin)
+        for m in sahifalar:
+            r = self.client.get(m)
+            self.assertEqual(r.status_code, 200, m)
+            self.assertNotContains(r, "<b>Aziz</b>")
+        self.assertContains(self.client.get(sahifalar[2]), "Hisobiga kirdi")
+        for yoq in ("999", "9" * 30, "xato", "c" * 31):
+            self.assertEqual(self.client.get(self.manzil("oyinchi", yoq)).status_code, 404)
+
+    def test_royxatdan_turib_boshqarish(self):
+        self.client.force_login(self.admin)
+        oyinlar = list(Oyin.objects.all())
+        malumot = {"form-TOTAL_FORMS": len(oyinlar), "form-INITIAL_FORMS": len(oyinlar), "_save": "1"}
+        for i, o in enumerate(oyinlar):
+            malumot |= {f"form-{i}-{k}": getattr(o, k) for k in ("holat", "tolov", "tartib")}
+            malumot |= {f"form-{i}-id": o.pk, f"form-{i}-kategoriya": o.kategoriya_id, f"form-{i}-narx": o.narx or ""}
+        n = next(i for i, o in enumerate(oyinlar) if o.slug == "ariq")
+        ariq = oyinlar[n]
+        self.client.post(self.manzil("market_oyin_changelist"), malumot | {f"form-{n}-holat": "tayyor"})
+        ariq.refresh_from_db()
+        self.assertEqual(ariq.holat, "tez_orada")  # o'yin fayli yo'q
+        Oyin.objects.exclude(pk=ariq.pk).update(holat="tez_orada")
+        malumot |= {k: "tez_orada" for k in malumot if k.endswith("-holat")}
+        self.client.post(self.manzil("market_oyin_changelist"), malumot | {f"form-{n}-holat": "qoralama"})
+        ariq.refresh_from_db()
+        self.assertEqual(ariq.holat, "qoralama")
+
+    def test_yangi_oyin_bitta_tugma_bilan_ochiladi(self):
+        self.client.force_login(self.admin)
+        malumot = {
+            "nom": "Yangi", "slug": "yangi", "kategoriya": Oyin.objects.first().kategoriya_id, "holat": "qoralama",
+            "qisqa": "x", "yosh": 6, "tolov": "bepul", "tartib": 0,
+            "versiyalar-TOTAL_FORMS": 0, "versiyalar-INITIAL_FORMS": 0,
+            "skrinshotlar-TOTAL_FORMS": 0, "skrinshotlar-INITIAL_FORMS": 0,
+        }  # fmt: skip
+        qosh = self.manzil("market_oyin_add")
+        self.assertContains(self.client.get(qosh), 'name="_ochish"')
+        r = self.client.post(qosh, malumot | {"_ochish": "1"})
+        self.assertContains(r, "kamida bitta havola")
+        fayl = {"fayl": zip_yasa(**{"index.html": "1"})}
+        r = self.client.post(qosh, malumot | fayl | {"_save": "1"}, follow=True)
+        self.assertContains(r, "hali o&#x27;ynalmaydi")
+        o = Oyin.objects.get(slug="yangi")
+        self.assertEqual((o.holat, o.brauzerda), ("qoralama", True))
+        r = self.client.post(qosh, malumot | {"_save": "1"})
+        self.assertContains(r, "allaqachon bor")
+        r = self.client.post(self.manzil("market_oyin_change", o.pk), malumot | {"brauzerda": "on", "_ochish": "1"}, follow=True)
+        self.assertContains(r, "saytda ochiq")
+        self.assertContains(self.client.get("/o/yangi/oyna/"), "/oyin-fayl/yangi/")
+
+    def test_zip_yuklab_olish(self):
+        o = Oyin.objects.get(slug="ariq")
+        self.saqla(o, holat="tayyor", fayl=zip_yasa(**{"index.html": "1", "a/b.js": "x", "OQING.txt": "eski"}))
+        self.client.logout()
+        self.assertNotContains(self.client.get("/o/ariq/"), "/o/ariq/zip/")
+        self.assertRedirects(self.client.get("/o/ariq/zip/"), "/o/ariq/")
+        Oyin.objects.filter(pk=o.pk).update(yuklab_olish=True)
+        r = self.client.get("/o/ariq/")
+        self.assertContains(r, "/o/ariq/oyna/")
+        self.assertContains(r, "/o/ariq/zip/")
+        r = self.client.get("/o/ariq/zip/")
+        with zipfile.ZipFile(io.BytesIO(b"".join(r.streaming_content))) as z:
+            self.assertEqual(sorted(z.namelist()), ["ariq/OQING.txt", "ariq/a/b.js", "ariq/index.html"])
+        self.assertEqual(Voqea.objects.filter(tur="yukladi", oyin=o).count(), 1)
+        # Pullik o'yinning kodi tarqalmaydi
+        Oyin.objects.filter(pk=o.pk).update(tolov="pullik", narx=1000)
+        self.assertRedirects(self.client.get("/o/ariq/zip/"), "/o/ariq/")
+        r = self.saqla(o, tolov="qisman", yuklab_olish="on")
+        self.assertContains(r, "faqat bepul")
+
+    def test_versiyalar(self):
+        o = Oyin.objects.get(slug="ariq")
+
+        def raqamlar():
+            return [v.raqam for v in o.versiyalar.all()]
+
+        def z(n):
+            return zip_yasa(**{"index.html": n})
+
+        self.saqla(o, yangi_versiya="1.0")  # taklif qilingan raqam turibdi, xolos
+        self.assertEqual(raqamlar(), [])
+        self.saqla(o, holat="tayyor", fayl=z("1"))
+        o.refresh_from_db()
+        self.assertEqual(raqamlar(), ["1.0"])
+        self.assertContains(self.client.get(self.manzil("market_oyin_change", o.pk)), 'value="1.1"')
+        self.saqla(o, fayl=z("1a"), yangi_versiya="")  # versiyasiz almashtirish
+        self.assertEqual(raqamlar(), ["1.0"])
+
+        for xato in (
+            {"yangi_versiya": "0.9", "fayl": z("x")},
+            {"yangi_versiya": "1.0.0", "yangiliklar": "x"},
+            {"yangi_versiya": "", "yangiliklar": "x"},
+            {"yangi_versiya": "yangi", "fayl": z("x")},
+        ):
+            r = self.saqla(o, **xato)
+            self.assertEqual(r.status_code, 200)
+            self.assertTrue(r.context["adminform"].form.errors["yangi_versiya"])
+        self.assertEqual((settings.OYIN_PAPKA / "ariq/index.html").read_text(), "1a")
+
+        self.saqla(o, fayl=z("2"), yangi_versiya="1.9", yangiliklar="- Yangi ko'prik\n\nXato tuzatildi")
+        self.saqla(o, yangi_versiya="1.10", yangiliklar="<b>Tun</b>")
+        self.assertEqual(raqamlar(), ["1.10", "1.9", "1.0"])
+        self.assertEqual(o.versiyalar.get(raqam="1.9").qatorlar, ["Yangi ko'prik", "Xato tuzatildi"])
+
+        Oyin.objects.filter(pk=o.pk).update(yuklab_olish=True)
+        r = self.client.get("/o/ariq/")
+        self.assertContains(r, "Versiya 1.10")
+        self.assertContains(r, "Oldingi versiyalar")
+        self.assertContains(r, "ariq-1.10.zip")
+        self.assertNotContains(r, "<b>Tun</b>")
+        r = self.client.get("/o/ariq/zip/")
+        self.assertIn("ariq-1.10.zip", r["Content-Disposition"])
+        r.close()
+
+    def test_versiya_matni_keyin_ozgaradi(self):
+        o = Oyin.objects.get(slug="ariq")
+        v = o.versiyalar.create(raqam="1.0", yangiliklar="xto")
+        q = {"versiyalar-TOTAL_FORMS": 1, "versiyalar-INITIAL_FORMS": 1, "versiyalar-0-id": v.pk, "versiyalar-0-oyin": o.pk}
+        self.assertEqual(self.saqla(o, **q, **{"versiyalar-0-yangiliklar": "xato tuzatildi"}).status_code, 302)
+        v.refresh_from_db()
+        self.assertEqual((v.raqam, v.yangiliklar), ("1.0", "xato tuzatildi"))
+
+    def test_yangi_versiyada_saqlash_ulanib_qoladi(self):
+        o = Oyin.objects.get(slug="ariq")
+        index = settings.OYIN_PAPKA / "ariq/index.html"
+        self.saqla(o, fayl=zip_yasa(**{"index.html": "<!DOCTYPE html><HEAD lang=uz><script src=a.js></script>"}))
+        self.assertIn('<HEAD lang=uz>\n<script src="chillak.js"></script><script src=a.js>', index.read_text())
+        self.assertTrue(index.with_name("chillak.js").is_file())
+        teg = '<script src="chillak.js" data-qurilmada="sifat"></script>'
+        self.saqla(o, fayl=zip_yasa(**{"index.html": f"<head>{teg}</head>"}))
+        self.assertEqual(index.read_text().count("chillak.js"), 1)
+        self.saqla(o, fayl=zip_yasa(**{"index.html": "<head></head>yangi"}))
+        self.assertIn(teg, index.read_text())
+
+
+class SaqlashTest(TestCase):
+    fixtures = ["boshlangich"]
+    manzil = "/o/registon-minorasi/saqlash/"
+
+    def setUp(self):
+        self.h = self.kir(1)
+
+    def kir(self, tg):
+        h, _ = Hisob.objects.get_or_create(telegram_id=tg, defaults={"ism": "A"})
+        s = self.client.session
+        s["hisob"] = h.pk
+        s.save()
+        return h
+
+    def yubor(self, natija, belgi, asoslar="", qurilma="a", **m):
+        malumot = {
+            "hisob": self.h.pk,
+            "malumot": json.dumps(natija),
+            "belgi": belgi * 24,
+            "asoslar": " ".join(b * 24 for b in asoslar),
+            "qurilma": qurilma * 24,
+        }
+        return self.client.post(self.manzil, malumot | m).status_code
+
+    def sahifada(self):
+        return self.client.get("/o/registon-minorasi/oyna/").context["saqlash"]["saqlangan"]
+
+    def test_ikki_qurilma_bir_birini_ochirmaydi(self):
+        self.assertIsNone(self.sahifada())
+        self.assertEqual(self.yubor({"k": "1"}, "1"), 204)
+        self.assertEqual(self.yubor({"k": "2"}, "2", "1"), 204)
+        self.assertEqual(self.yubor({"k": "3"}, "3", "2", qurilma="b"), 204)
+        self.assertEqual(self.yubor({"k": "eski"}, "4", "12"), 409)
+        self.assertEqual(self.yubor({"k": "eski"}, "4"), 409)
+        s = self.sahifada()
+        self.assertEqual((s["malumot"], s["belgi"]), ({"k": "3"}, "3" * 24))
+        self.assertEqual(s["qabul"], {"a" * 24: "2" * 24, "b" * 24: "3" * 24})
+
+    def test_begona_va_buzuq_natija_yozilmaydi(self):
+        self.assertEqual(self.yubor({"k": "1"}, "1", hisob="999"), 403)
+        for natija in ([], {"k": 1}, {"k": "x" * 300_001}, {str(i): "" for i in range(51)}):
+            self.assertEqual(self.yubor(natija, "1"), 400)
+        self.assertEqual(self.yubor({}, "1", malumot="{"), 400)
+        self.assertEqual(self.yubor({}, "z"), 400)
+        self.yubor({"k": "</script>"}, "1")
+        self.assertNotContains(self.client.get("/o/registon-minorasi/oyna/"), '"</script>')
+        self.kir(2)
+        self.assertIsNone(self.sahifada())
+        self.client.post("/men/chiqish/")
+        self.assertEqual(self.yubor({"k": "1"}, "1"), 403)
+        self.assertIsNone(self.sahifada())
+        self.h.delete()
+        self.assertFalse(Saqlash.objects.exists())

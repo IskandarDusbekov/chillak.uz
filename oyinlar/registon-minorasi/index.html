@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Registon Minorasi</title>
+<style>
+  @font-face{font-family:"Manrope";src:url(shrift/manrope-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+  @font-face{font-family:"Amiri";src:url(shrift/amiri-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+  @font-face{font-family:"Amiri";src:url(shrift/amiri-latin-700-italic.woff2) format("woff2");font-weight:700;font-style:italic;font-display:swap}
+  @font-face{font-family:"Amiri";src:url(shrift/amiri-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  :root{
+    --lazuli:#1E63B8;
+    --turq:#17B0A8;
+    --gold:#D9A62E;
+    --gold-lit:#F3C755;
+    --terra:#C2562F;
+    --ivory:#EFE3CA;
+    --night:#090B1F;
+    --plum:#251A3E;
+    --ink:rgba(8,9,20,.72);
+    --stroke:rgba(239,227,202,.16);
+  }
+  html,body{height:100%;overflow:hidden;background:var(--night);}
+  body{
+    margin:0;
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ivory);
+    -webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;user-select:none;
+    touch-action:manipulation;
+  }
+  #stage{position:relative;height:100%;width:100%;overflow:hidden;}
+  canvas{display:block;width:100%;height:100%;}
+
+  /* ---- HUD ---- */
+  #hud{
+    position:absolute;left:0;right:0;top:0;
+    padding:14px 18px;
+    padding-top:calc(14px + env(safe-area-inset-top,0px));
+    display:flex;align-items:flex-start;justify-content:space-between;
+    pointer-events:none;
+  }
+  #score{
+    font-size:clamp(40px,13vw,62px);font-weight:800;line-height:.9;
+    font-variant-numeric:tabular-nums;
+    color:var(--ivory);
+    text-shadow:0 3px 0 rgba(8,9,20,.45), 0 0 26px rgba(239,227,202,.22);
+  }
+  .meta{
+    text-align:right;font-size:11px;font-weight:700;letter-spacing:.16em;
+    color:rgba(239,227,202,.62);line-height:1.7;
+  }
+  .meta b{display:block;font-size:20px;font-weight:800;letter-spacing:0;color:var(--gold);font-variant-numeric:tabular-nums;}
+
+  #combo{
+    position:absolute;left:50%;top:26%;transform:translate(-50%,0);
+    font-family:"Amiri",Georgia,serif;font-size:30px;font-style:italic;
+    color:var(--gold);text-shadow:0 0 24px rgba(217,166,46,.55);
+    pointer-events:none;white-space:nowrap;
+  }
+  #combo.pop{animation:pop .72s ease-out forwards;}
+  @keyframes pop{
+    0%{opacity:0;transform:translate(-50%,10px) scale(.8);}
+    22%{opacity:1;transform:translate(-50%,-6px) scale(1.08);}
+    100%{opacity:0;transform:translate(-50%,-44px) scale(1);}
+  }
+
+  /* ---- Overlays ---- */
+  .sheet{
+    position:absolute;inset:0;z-index:5;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:20px;padding:32px 24px;
+    padding-bottom:calc(32px + env(safe-area-inset-bottom,0px));
+    text-align:center;
+    background:linear-gradient(180deg,rgba(9,11,31,.28) 0%,rgba(9,11,31,.82) 55%,rgba(9,11,31,.94) 100%);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  }
+  .eyebrow{
+    font-size:11px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;
+    color:rgba(239,227,202,.55);margin:0;
+  }
+  h1{
+    font-family:"Amiri",Georgia,serif;font-weight:700;
+    font-size:clamp(38px,12vw,60px);line-height:1;margin:0;
+    text-wrap:balance;color:var(--ivory);
+    text-shadow:0 0 40px rgba(217,166,46,.35);
+  }
+  h1 em{display:block;font-style:italic;font-size:.52em;color:var(--gold);margin-top:10px;letter-spacing:.01em;}
+  .lede{
+    margin:0;max-width:30ch;font-size:15px;line-height:1.6;
+    color:rgba(239,227,202,.78);text-wrap:balance;
+  }
+  .rule{width:64px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+
+  button{
+    font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--night);background:var(--gold);
+    border:0;border-radius:2px;padding:16px 38px;
+    cursor:pointer;box-shadow:0 6px 0 #8F6A16, 0 14px 34px rgba(217,166,46,.28);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  button:active{transform:translateY(4px);box-shadow:0 2px 0 #8F6A16, 0 8px 20px rgba(217,166,46,.2);}
+  button:focus-visible{outline:2px solid var(--ivory);outline-offset:4px;}
+
+  .tally{display:flex;gap:0;align-items:stretch;}
+  .tally div{padding:0 26px;}
+  .tally div+div{border-left:1px solid var(--stroke);}
+  .tally span{display:block;font-size:10px;font-weight:700;letter-spacing:.22em;color:rgba(239,227,202,.5);margin-bottom:6px;}
+  .tally strong{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--ivory);}
+  .tally .hi strong{color:var(--gold);}
+
+  .hint{
+    font-size:11px;letter-spacing:.18em;font-weight:700;
+    color:rgba(239,227,202,.4);text-transform:uppercase;
+  }
+  @media (prefers-reduced-motion:reduce){
+    #combo.pop{animation-duration:.01ms;}
+    button{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <div id="hud" hidden>
+    <div id="score">0</div>
+    <div class="meta">Rekord<b id="bestHud">0</b></div>
+  </div>
+
+  <div id="combo" hidden></div>
+
+  <div class="sheet" id="menu">
+    <p class="eyebrow">Koshinli arkada</p>
+    <h1>Registon<em>Minorasi</em></h1>
+    <div class="rule"></div>
+    <p class="lede">Koshin suzib kelganda ekranga bosing. Chetga chiqqan qismi sinib tushadi — minora torayib boraveradi.</p>
+    <button id="startBtn" type="button">Boshlash</button>
+    <p class="hint">Rekord: <span id="bestMenu">0</span></p>
+  </div>
+
+  <div class="sheet" id="over" hidden>
+    <p class="eyebrow" id="verdict">Minora quladi</p>
+    <div class="tally">
+      <div><span>QAVAT</span><strong id="finalScore">0</strong></div>
+      <div class="hi"><span>REKORD</span><strong id="finalBest">0</strong></div>
+    </div>
+    <div class="rule"></div>
+    <p class="lede" id="note">Yana bir marta urinib ko'ring.</p>
+    <button id="againBtn" type="button">Qaytadan</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var cv = document.getElementById('game');
+  var ctx = cv.getContext('2d');
+  var elScore = document.getElementById('score');
+  var elBestHud = document.getElementById('bestHud');
+  var elBestMenu = document.getElementById('bestMenu');
+  var elCombo = document.getElementById('combo');
+  var elHud = document.getElementById('hud');
+  var elMenu = document.getElementById('menu');
+  var elOver = document.getElementById('over');
+  var elFinal = document.getElementById('finalScore');
+  var elFinalBest = document.getElementById('finalBest');
+  var elVerdict = document.getElementById('verdict');
+  var elNote = document.getElementById('note');
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- Samarqand koshin palitrasi ----
+  var TILES = [
+    { face:'#1E63B8', top:'#3C86DD', side:'#123F79' }, // lojuvard
+    { face:'#17B0A8', top:'#3FD6CD', side:'#0C7570' }, // feruza
+    { face:'#D9A62E', top:'#F3C755', side:'#8F6A16' }, // oltin
+    { face:'#C2562F', top:'#E37A4F', side:'#7E3419' }, // terrakota
+    { face:'#EFE3CA', top:'#FFF7E6', side:'#A89877' }, // fil suyagi
+    { face:'#5B4A9E', top:'#8073C7', side:'#372C68' }  // binafsha
+  ];
+
+  var BLOCK_H = 34;
+  var PERFECT = 4;
+
+  var W = 0, H = 0, DPR = 1;
+  var state = 'ready';           // ready | play | over
+  var stack = [], debris = [], sparks = [];
+  var moving = null;
+  var camY = 0, camTarget = 0, camBase = 0;
+  var score = 0, combo = 0, best = 0;
+  var shake = 0, flash = 0;
+  var stars = [];
+  var last = 0;
+
+  // ---- rekordni saqlash ----
+  try { best = parseInt(localStorage.getItem('registon.best') || '0', 10) || 0; } catch(e) { best = 0; }
+
+  function saveBest(){
+    try { localStorage.setItem('registon.best', String(best)); } catch(e) {}
+  }
+
+  function buzz(ms){
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch(e) {}
+  }
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth || window.innerWidth;
+    H = cv.clientHeight || window.innerHeight;
+    cv.width = Math.round(W * DPR);
+    cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    camBase = H - 150;
+    makeStars();
+    if (state === 'ready') seedMenu();
+  }
+
+  function makeStars(){
+    stars = [];
+    var n = Math.round(W * H / 14000);
+    for (var i = 0; i < n; i++){
+      stars.push({ x: Math.random()*W, y: Math.random()*(H+200), r: Math.random()*1.3+0.3, a: Math.random()*0.5+0.25 });
+    }
+  }
+
+  // keng ekranda koshin butun ekranni kezib yurmasin, telefonda o'zgarish yo'q
+  var MAYDON = 640;
+  function chap(){ return Math.max(0, (W - MAYDON) / 2); }
+  function ong(){ return Math.min(W, (W + MAYDON) / 2); }
+
+  function startWidth(){ return Math.min(W * 0.60, 230); }
+
+  function spawnMoving(){
+    var prev = stack[stack.length-1];
+    var w = prev ? prev.w : startWidth();
+    var lvl = stack.length;
+    var speed = Math.min(150 + lvl * 9, 430);
+    moving = {
+      x: (lvl % 2 === 0) ? chap() : ong() - w,
+      w: w,
+      dir: (lvl % 2 === 0) ? 1 : -1,
+      v: speed,
+      tile: TILES[lvl % TILES.length]
+    };
+  }
+
+  function reset(seed){
+    stack = []; debris = []; sparks = [];
+    score = 0; combo = 0; shake = 0; flash = 0;
+    var w0 = startWidth();
+    stack.push({ x: (W - w0)/2, w: w0, tile: TILES[0] });
+    for (var i = 1; i < seed; i++){
+      var p = stack[i-1];
+      var jitter = (i % 2 ? 1 : -1) * (6 + i * 2);
+      var nx = Math.max(0, Math.min(W - (p.w - Math.abs(jitter)), p.x + Math.max(0, jitter)));
+      stack.push({ x: nx, w: p.w - Math.abs(jitter), tile: TILES[i % TILES.length] });
+    }
+    spawnMoving();
+    camY = camBase; camTarget = camBase;
+    elScore.textContent = '0';
+  }
+
+  function seedMenu(){ reset(3); }
+
+  function startGame(){
+    reset(1);
+    state = 'play';
+    elMenu.hidden = true;
+    elOver.hidden = true;
+    elHud.hidden = false;
+    elBestHud.textContent = best;
+  }
+
+  function gameOver(){
+    state = 'over';
+    if (score > best){ best = score; saveBest(); }
+    elFinal.textContent = score;
+    elFinalBest.textContent = best;
+    elVerdict.textContent = (score >= best && score > 0) ? "Yangi rekord!" : "Minora quladi";
+    elNote.textContent = score >= 25 ? "Ustalik darajasi. Yana balandroq?"
+                       : score >= 10 ? "Yaxshi qavat. Aniqroq bossangiz baland chiqadi."
+                       : "Koshin markazga tushsa, minora torayib qolmaydi.";
+    elOver.hidden = false;
+    elHud.hidden = true;
+    buzz([18, 40, 26]);
+  }
+
+  function showCombo(text){
+    elCombo.textContent = text;
+    elCombo.hidden = false;
+    elCombo.classList.remove('pop');
+    void elCombo.offsetWidth;
+    elCombo.classList.add('pop');
+  }
+
+  function addSparks(x, y, tile){
+    if (reduced) return;
+    for (var i = 0; i < 14; i++){
+      sparks.push({
+        x: x, y: y,
+        vx: (Math.random()-0.5)*260,
+        vy: -Math.random()*220 - 40,
+        life: 1, r: Math.random()*2.6+1.2,
+        c: Math.random() < 0.5 ? '#F3C755' : tile.top
+      });
+    }
+  }
+
+  // ---- asosiy harakat: koshinni qo'yish ----
+  function drop(){
+    var prev = stack[stack.length-1];
+    var delta = moving.x - prev.x;
+    var topY = -stack.length * BLOCK_H;
+
+    if (Math.abs(delta) < PERFECT){
+      // aniq tushdi — koshin qayta kengayadi
+      combo++;
+      var grow = Math.min(6, startWidth() - prev.w);
+      var nw = prev.w + grow;
+      var nx = prev.x - grow/2;
+      stack.push({ x: nx, w: nw, tile: moving.tile });
+      score += 1 + combo;
+      flash = 1;
+      showCombo(combo >= 2 ? ("Aniq! ×" + combo) : "Aniq!");
+      addSparks(nx + nw/2, topY + camY + BLOCK_H/2, moving.tile);
+      buzz(14);
+    } else {
+      var l = Math.max(moving.x, prev.x);
+      var r = Math.min(moving.x + moving.w, prev.x + prev.w);
+      if (r - l <= 2){
+        // butunlay chetga tushdi
+        debris.push({
+          x: moving.x, y: topY, w: moving.w, h: BLOCK_H,
+          vx: moving.dir * 40, vy: -60, rot: 0, vr: (Math.random()-0.5)*4,
+          tile: moving.tile, life: 1
+        });
+        moving = null;
+        shake = reduced ? 0 : 10;
+        gameOver();
+        return;
+      }
+      // sinib tushgan bo'lak
+      var chipX = delta > 0 ? r : moving.x;
+      debris.push({
+        x: chipX, y: topY, w: Math.abs(delta), h: BLOCK_H,
+        vx: (delta > 0 ? 1 : -1) * 90, vy: -40, rot: 0, vr: (delta > 0 ? 1 : -1) * 3,
+        tile: moving.tile, life: 1
+      });
+      stack.push({ x: l, w: r - l, tile: moving.tile });
+      combo = 0;
+      score += 1;
+      shake = reduced ? 0 : 4;
+      buzz(8);
+    }
+
+    elScore.textContent = score;
+    if (score > best){ elBestHud.textContent = score; }
+    spawnMoving();
+  }
+
+  // ---- fon ----
+  function drawBg(par){
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0,    '#070917');
+    sky.addColorStop(0.42, '#1C1536');
+    sky.addColorStop(0.72, '#4A2544');
+    sky.addColorStop(0.90, '#8E4145');
+    sky.addColorStop(1,    '#C16A3C');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // yulduzlar — juda sekin pastga suriladi
+    var span = H + 200;
+    for (var i = 0; i < stars.length; i++){
+      var s = stars[i];
+      var sy = (s.y + par * 0.05) % span;
+      if (sy < 0) sy += span;
+      sy -= 100;
+      if (sy < -4 || sy > H * 0.8) continue;
+      ctx.globalAlpha = s.a * (1 - sy / (H * 0.8));
+      ctx.fillStyle = '#EFE3CA';
+      ctx.beginPath(); ctx.arc(s.x, sy, s.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // oy
+    var my = H * 0.13 + par * 0.03;
+    if (my < H * 0.55){
+      var g = ctx.createRadialGradient(W*0.78, my, 4, W*0.78, my, 68);
+      g.addColorStop(0, 'rgba(242,230,207,.34)');
+      g.addColorStop(1, 'rgba(242,230,207,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(W*0.78, my, 68, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#F2E6CF';
+      ctx.beginPath(); ctx.arc(W*0.78, my, 20, 0, 6.2832); ctx.fill();
+    }
+
+    // qumtepalar — minora o'sgani sayin pastga ketadi
+    var dy = H * 0.88 + par * 0.14;
+    if (dy < H + 240){
+      ctx.fillStyle = '#5A2B38';
+      ctx.beginPath();
+      ctx.moveTo(0, dy + 26);
+      ctx.quadraticCurveTo(W*0.28, dy - 22, W*0.55, dy + 14);
+      ctx.quadraticCurveTo(W*0.82, dy + 44, W, dy - 4);
+      ctx.lineTo(W, H + 300); ctx.lineTo(0, H + 300); ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = '#39203A';
+      ctx.beginPath();
+      ctx.moveTo(0, dy + 70);
+      ctx.quadraticCurveTo(W*0.42, dy + 28, W, dy + 62);
+      ctx.lineTo(W, H + 300); ctx.lineTo(0, H + 300); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  // ---- koshinli blok ----
+  function drawBlock(x, y, w, h, tile, alpha){
+    if (alpha !== undefined) ctx.globalAlpha = alpha;
+
+    ctx.fillStyle = tile.face;
+    ctx.fillRect(x, y, w, h);
+
+    // yuqori qirra yorug'i
+    ctx.fillStyle = tile.top;
+    ctx.fillRect(x, y, w, 4);
+    // pastki soya
+    ctx.fillStyle = tile.side;
+    ctx.fillRect(x, y + h - 5, w, 5);
+
+    // koshin choklari
+    if (w > 24){
+      ctx.strokeStyle = 'rgba(8,9,20,.18)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var sx = x + 24; sx < x + w - 6; sx += 24){
+        ctx.moveTo(Math.round(sx) + 0.5, y + 5);
+        ctx.lineTo(Math.round(sx) + 0.5, y + h - 5);
+      }
+      ctx.stroke();
+
+      // romb naqsh
+      ctx.fillStyle = 'rgba(239,227,202,.22)';
+      var cy = y + h/2;
+      for (var dx = x + 12; dx < x + w - 8; dx += 24){
+        ctx.beginPath();
+        ctx.moveTo(dx, cy - 5); ctx.lineTo(dx + 5, cy);
+        ctx.lineTo(dx, cy + 5); ctx.lineTo(dx - 5, cy);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+
+    // ichki ramka
+    ctx.strokeStyle = 'rgba(239,227,202,.14)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 1.5, y + 1.5, Math.max(0, w - 3), h - 3);
+
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPlinth(y){
+    if (y > H + 60) return;
+    var pad = 16;
+    var x = stack.length ? stack[0].x - pad : W*0.2;
+    var w = stack.length ? stack[0].w + pad*2 : W*0.6;
+    ctx.fillStyle = '#2A2033';
+    ctx.fillRect(x, y, w, H + 400 - y);
+    ctx.fillStyle = '#3A2C44';
+    ctx.fillRect(x, y, w, 8);
+    ctx.strokeStyle = 'rgba(239,227,202,.10)';
+    ctx.lineWidth = 1;
+    for (var sy = y + 26; sy < H + 60; sy += 26){
+      ctx.beginPath();
+      ctx.moveTo(x, Math.round(sy)+0.5); ctx.lineTo(x + w, Math.round(sy)+0.5);
+      ctx.stroke();
+    }
+  }
+
+  function step(dt){
+    // kamera
+    var n = stack.length;
+    camTarget = Math.max(camBase, H * 0.44 + n * BLOCK_H);
+    camY += (camTarget - camY) * Math.min(1, dt * 7);
+
+    if (state === 'play' || state === 'ready'){
+      if (moving){
+        moving.x += moving.dir * moving.v * dt;
+        if (moving.x <= chap()){ moving.x = chap(); moving.dir = 1; }
+        if (moving.x + moving.w >= ong()){ moving.x = ong() - moving.w; moving.dir = -1; }
+      }
+    }
+
+    // sinib tushayotgan bo'laklar
+    for (var i = debris.length - 1; i >= 0; i--){
+      var d = debris[i];
+      d.vy += 1700 * dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.rot += d.vr * dt;
+      d.life -= dt * 0.5;
+      if (d.y + camY > H + 200 || d.life <= 0) debris.splice(i, 1);
+    }
+
+    for (var j = sparks.length - 1; j >= 0; j--){
+      var s = sparks[j];
+      s.vy += 900 * dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.life -= dt * 1.6;
+      if (s.life <= 0) sparks.splice(j, 1);
+    }
+
+    if (shake > 0) shake = Math.max(0, shake - dt * 42);
+    if (flash > 0) flash = Math.max(0, flash - dt * 2.6);
+  }
+
+  function render(){
+    var par = camY - camBase;
+    drawBg(par);
+
+    ctx.save();
+    if (shake > 0){
+      ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake);
+    }
+
+    drawPlinth(BLOCK_H + camY);
+
+    // minora — faqat ko'rinadigan qavatlar
+    for (var i = 0; i < stack.length; i++){
+      var y = -i * BLOCK_H + camY;
+      if (y > H + BLOCK_H || y < -BLOCK_H * 2) continue;
+      drawBlock(stack[i].x, y, stack[i].w, BLOCK_H, stack[i].tile);
+    }
+
+    // sinib tushgan bo'laklar
+    for (var k = 0; k < debris.length; k++){
+      var d = debris[k];
+      ctx.save();
+      ctx.translate(d.x + d.w/2, d.y + camY + d.h/2);
+      ctx.rotate(d.rot);
+      drawBlock(-d.w/2, -d.h/2, d.w, d.h, d.tile, Math.max(0, Math.min(1, d.life)));
+      ctx.restore();
+    }
+
+    // suzib yurgan koshin
+    if (moving){
+      var my = -stack.length * BLOCK_H + camY;
+      ctx.save();
+      ctx.shadowColor = 'rgba(8,9,20,.5)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 8;
+      drawBlock(moving.x, my, moving.w, BLOCK_H, moving.tile);
+      ctx.restore();
+
+      // tushish chizig'i — qayerga qo'nishini ko'rsatadi
+      if (state === 'play'){
+        var prev = stack[stack.length-1];
+        ctx.strokeStyle = 'rgba(239,227,202,.14)';
+        ctx.setLineDash([3, 6]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(prev.x + prev.w/2, my + BLOCK_H);
+        ctx.lineTo(prev.x + prev.w/2, -(stack.length-1) * BLOCK_H + camY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // uchqunlar
+    for (var s2 = 0; s2 < sparks.length; s2++){
+      var sp = sparks[s2];
+      ctx.globalAlpha = Math.max(0, sp.life);
+      ctx.fillStyle = sp.c;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+
+    if (flash > 0){
+      ctx.fillStyle = 'rgba(243,199,85,' + (flash * 0.13) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  function loop(t){
+    if (!last) last = t;
+    var dt = Math.min((t - last) / 1000, 0.05);
+    last = t;
+    step(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // ---- boshqaruv ----
+  function tap(e){
+    if (state !== 'play' || !moving) return;
+    e.preventDefault();
+    drop();
+  }
+  cv.addEventListener('pointerdown', tap);
+  window.addEventListener('keydown', function(e){
+    if (e.code === 'Space' || e.code === 'Enter'){
+      e.preventDefault();
+      if (state === 'play') drop();
+      else startGame();
+    }
+  });
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('againBtn').addEventListener('click', startGame);
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', function(){ setTimeout(resize, 150); });
+
+  function boot(){
+    elBestMenu.textContent = best;
+    elBestHud.textContent = best;
+    resize();
+    seedMenu();
+    requestAnimationFrame(loop);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

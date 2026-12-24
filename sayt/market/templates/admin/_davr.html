@@ -1,0 +1,1 @@
+{% load chillak %}<nav class="davr" aria-label="Davr">{% for k, n in davrlar %}<a href="{% manzil davr=k %}"{% if k|add:0 == joriy %} aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}</nav>
