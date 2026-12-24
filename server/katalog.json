@@ -1,0 +1,320 @@
+[
+{
+ "model": "market.kategoriya",
+ "pk": 1,
+ "fields": {
+  "nom": "Tezkor",
+  "slug": "tezkor",
+  "izoh": "1-3 daqiqalik o‘yinlar",
+  "belgi": "soat",
+  "tartib": 1
+ }
+},
+{
+ "model": "market.kategoriya",
+ "pk": 2,
+ "fields": {
+  "nom": "Boshqotirma",
+  "slug": "boshqotirma",
+  "izoh": "Mantiq va topishmoq",
+  "belgi": "miya",
+  "tartib": 2
+ }
+},
+{
+ "model": "market.kategoriya",
+ "pk": 3,
+ "fields": {
+  "nom": "Strategiya",
+  "slug": "strategiya",
+  "izoh": "Reja va jang",
+  "belgi": "qilich",
+  "tartib": 3
+ }
+},
+{
+ "model": "market.kategoriya",
+ "pk": 4,
+ "fields": {
+  "nom": "Dam olish",
+  "slug": "dam-olish",
+  "izoh": "Sokin o‘yinlar",
+  "belgi": "daraxt",
+  "tartib": 4
+ }
+},
+{
+ "model": "market.kategoriya",
+ "pk": 5,
+ "fields": {
+  "nom": "Tajriba",
+  "slug": "tajriba",
+  "izoh": "Qurish va sinab ko‘rish",
+  "belgi": "kolba",
+  "tartib": 5
+ }
+},
+{
+ "model": "market.oyin",
+ "pk": 1,
+ "fields": {
+  "nom": "Registon Minorasi",
+  "slug": "registon-minorasi",
+  "kategoriya": 1,
+  "holat": "tayyor",
+  "qisqa": "Koshinlarni ustma-ust qo‘ying va minorani ko‘taring",
+  "tavsif": "Koshin u yoqdan bu yoqqa suzadi. Aynan ustiga kelganda bosing. Chetga tushsa, bir bo‘lagi sinadi va minora torayadi.",
+  "boshqaruv": "Koshin minora ustiga kelguncha kuting\nEkranga yoki probelga bosing\nAniq tushirsangiz, ko‘proq ball olasiz",
+  "yosh": 6,
+  "muqova": "",
+  "banner": "",
+  "bannerda": true,
+  "tolov": "bepul",
+  "narx": null,
+  "brauzer_havola": "",
+  "windows_havola": "",
+  "brauzerda": true,
+  "windowsda": false,
+  "yuklab_olish": false,
+  "ochilgan": 1,
+  "tartib": 1,
+  "qoshilgan": "2026-12-25T04:00:00Z"
+ }
+},
+{
+ "model": "market.oyin",
+ "pk": 2,
+ "fields": {
+  "nom": "Amir Temur yurishlari",
+  "slug": "amir-temur",
+  "kategoriya": 3,
+  "holat": "tez_orada",
+  "qisqa": "Qo‘shin tuzing, reja qiling, mashhur janglarda qatnashing",
+  "tavsif": "XIV asr xaritasida yurish qilasiz. Jangda qo‘mondon bo‘lib buyruq berasiz yoki o‘zingiz safga kirasiz.",
+  "boshqaruv": "Xaritadan yurishni tanlang\nQo‘shin tarkibini belgilang\nJangda buyruq bering: hujum, himoya yoki chekinish",
+  "yosh": 12,
+  "muqova": "",
+  "banner": "",
+  "bannerda": false,
+  "tolov": "qisman",
+  "narx": null,
+  "brauzer_havola": "",
+  "windows_havola": "",
+  "brauzerda": false,
+  "windowsda": true,
+  "yuklab_olish": false,
+  "ochilgan": 0,
+  "tartib": 2,
+  "qoshilgan": "2026-12-25T04:00:00Z"
+ }
+},
+{
+ "model": "market.oyin",
+ "pk": 3,
+ "fields": {
+  "nom": "Fizika dunyosi",
+  "slug": "fizika-dunyosi",
+  "kategoriya": 5,
+  "holat": "tez_orada",
+  "qisqa": "Uy quring, raketa uchiring, suv oqizing",
+  "tavsif": "Bu yerda hamma narsani sinab ko‘rish mumkin. G‘isht, arqon, suv va raketa haqiqiy fizika qonunlari bilan harakat qiladi.",
+  "boshqaruv": "Pastdan narsa tanlang\nUni maydonga qo‘ying\nIshga tushiring va kuzating",
+  "yosh": 8,
+  "muqova": "",
+  "banner": "",
+  "bannerda": false,
+  "tolov": "bepul",
+  "narx": null,
+  "brauzer_havola": "",
+  "windows_havola": "",
+  "brauzerda": true,
+  "windowsda": false,
+  "yuklab_olish": false,
+  "ochilgan": 0,
+  "tartib": 3,
+  "qoshilgan": "2026-12-25T04:00:00Z"
+ }
+},
+{
+ "model": "market.oyin",
+ "pk": 4,
+ "fields": {
+  "nom": "Ariq",
+  "slug": "ariq",
+  "kategoriya": 4,
+  "holat": "tez_orada",
+  "qisqa": "Suvni boqqa olib boring va hovlini jonlantiring",
+  "tavsif": "Sokin 3D o‘yin. Suv yo‘lini ochasiz, bog‘ ko‘karadi.",
+  "boshqaruv": "",
+  "yosh": 6,
+  "muqova": "",
+  "banner": "",
+  "bannerda": false,
+  "tolov": "bepul",
+  "narx": null,
+  "brauzer_havola": "",
+  "windows_havola": "",
+  "brauzerda": true,
+  "windowsda": false,
+  "yuklab_olish": false,
+  "ochilgan": 0,
+  "tartib": 4,
+  "qoshilgan": "2026-12-25T04:00:00Z"
+ }
+},
+{
+ "model": "market.oyin",
+ "pk": 5,
+ "fields": {
+  "nom": "Mantiq Ustaxonasi",
+  "slug": "mantiq-ustaxonasi",
+  "kategoriya": 2,
+  "holat": "tez_orada",
+  "qisqa": "Simlarni to‘g‘ri ulang va sxemani ishga tushiring",
+  "tavsif": "Kompyuter qanday o‘ylashini o‘zingiz yig‘ib ko‘rasiz. 10 ta daraja bor, har biri oldingisidan qiyinroq.",
+  "boshqaruv": "Darvozani maydonga qo‘ying\nSimlarni ulang\nChiqish vazifadagidek bo‘lsa, daraja ochiladi",
+  "yosh": 10,
+  "muqova": "",
+  "banner": "",
+  "bannerda": false,
+  "tolov": "bepul",
+  "narx": null,
+  "brauzer_havola": "",
+  "windows_havola": "",
+  "brauzerda": true,
+  "windowsda": false,
+  "yuklab_olish": false,
+  "ochilgan": 0,
+  "tartib": 5,
+  "qoshilgan": "2026-12-25T04:00:00Z"
+ }
+},
+{
+ "model": "market.oyin",
+ "pk": 6,
+ "fields": {
+  "nom": "Parchalangan sir",
+  "slug": "parchalangan-sir",
+  "kategoriya": 2,
+  "holat": "tez_orada",
+  "qisqa": "Parchalarni oching va yashirin rasmni toping",
+  "tavsif": "",
+  "boshqaruv": "",
+  "yosh": 6,
+  "muqova": "",
+  "banner": "",
+  "bannerda": false,
+  "tolov": "bepul",
+  "narx": null,
+  "brauzer_havola": "",
+  "windows_havola": "",
+  "brauzerda": true,
+  "windowsda": false,
+  "yuklab_olish": false,
+  "ochilgan": 0,
+  "tartib": 1,
+  "qoshilgan": "2026-12-25T04:00:00Z"
+ }
+},
+{
+ "model": "market.oyin",
+ "pk": 7,
+ "fields": {
+  "nom": "Ipak yo‘li",
+  "slug": "ipak-yoli",
+  "kategoriya": 3,
+  "holat": "tez_orada",
+  "qisqa": "Karvon tuzing, savdo qiling va boyib boring",
+  "tavsif": "",
+  "boshqaruv": "",
+  "yosh": 8,
+  "muqova": "",
+  "banner": "",
+  "bannerda": false,
+  "tolov": "bepul",
+  "narx": null,
+  "brauzer_havola": "",
+  "windows_havola": "",
+  "brauzerda": true,
+  "windowsda": false,
+  "yuklab_olish": false,
+  "ochilgan": 0,
+  "tartib": 7,
+  "qoshilgan": "2026-12-25T04:00:00Z"
+ }
+},
+{
+ "model": "market.oyin",
+ "pk": 8,
+ "fields": {
+  "nom": "Jonli orol",
+  "slug": "jonli-orol",
+  "kategoriya": 4,
+  "holat": "tez_orada",
+  "qisqa": "Kichik orolni jonlantiring va kuzating",
+  "tavsif": "",
+  "boshqaruv": "",
+  "yosh": 6,
+  "muqova": "",
+  "banner": "",
+  "bannerda": false,
+  "tolov": "bepul",
+  "narx": null,
+  "brauzer_havola": "",
+  "windows_havola": "",
+  "brauzerda": true,
+  "windowsda": false,
+  "yuklab_olish": false,
+  "ochilgan": 0,
+  "tartib": 8,
+  "qoshilgan": "2026-12-25T04:00:00Z"
+ }
+},
+{
+ "model": "market.oyin",
+ "pk": 9,
+ "fields": {
+  "nom": "Ariq",
+  "slug": "ariq-qoshni",
+  "kategoriya": 1,
+  "holat": "tayyor",
+  "qisqa": "Fizika dunyos",
+  "tavsif": "Bu yerda hamma narsani sinab ko‘rish mumkin. G‘isht, arqon, suv va raketa haqiqiy fizika qonunlari bilan harakat qiladi.",
+  "boshqaruv": "Boshqaruv\r\nPastdan narsa tanlang\r\nUni maydonga qo‘ying\r\nIshga tushiring va kuzating",
+  "yosh": 6,
+  "muqova": "",
+  "banner": "",
+  "bannerda": false,
+  "tolov": "bepul",
+  "narx": null,
+  "brauzer_havola": "",
+  "windows_havola": "",
+  "brauzerda": true,
+  "windowsda": true,
+  "yuklab_olish": true,
+  "ochilgan": 4,
+  "tartib": 0,
+  "qoshilgan": "2026-12-24T20:18:33.656Z"
+ }
+},
+{
+ "model": "market.versiya",
+ "pk": 1,
+ "fields": {
+  "oyin": 9,
+  "raqam": "1.0",
+  "yangiliklar": "",
+  "chiqqan": "2026-12-24T20:18:33.656Z"
+ }
+},
+{
+ "model": "market.versiya",
+ "pk": 2,
+ "fields": {
+  "oyin": 1,
+  "raqam": "1.0",
+  "yangiliklar": "",
+  "chiqqan": "2026-12-25T04:00:00Z"
+ }
+}
+]

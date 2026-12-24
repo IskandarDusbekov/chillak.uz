@@ -8,7 +8,7 @@ from django.core.management.base import BaseCommand
 
 
 class Command(BaseCommand):
-    help = "Katalog, o'yinlar va rasmlarni serverga olib borish uchun bitta faylga yig'adi. Odamlar va statistika kirmaydi."
+    help = "Katalog, o'yinlar va rasmlarni serverga olib borish uchun bitta faylga yig'adi. Odamlar va statistika kirmaydi. Nomi .json bo'lsa, faqat katalog yoziladi."
 
     def add_arguments(self, parser):
         parser.add_argument("fayl", nargs="?", default="chillak-malumot.tar.gz")
@@ -18,6 +18,9 @@ class Command(BaseCommand):
         jadvallar = ["market.Kategoriya", "market.Oyin", "market.Versiya", "market.Skrinshot"]
         call_command("dumpdata", *jadvallar, indent=1, stdout=matn)
         baytlar = matn.getvalue().encode()
+        if fayl.endswith(".json"):
+            Path(fayl).write_bytes(baytlar)
+            return
         with tarfile.open(fayl, "w:gz") as t:
             yozuv = tarfile.TarInfo("market.json")
             yozuv.size = len(baytlar)

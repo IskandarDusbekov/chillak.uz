@@ -23,6 +23,19 @@ Server parolini bir marta so'raydi. Manzil eslab qolinadi, keyingi safar:
 .venv\Scripts\python chiqar.py
 ```
 
+**GitHub orqali.** Serverning o'zida, birinchi safar:
+```bash
+git clone https://github.com/IskandarDusbekov/chillak.uz.git /root/chillak-git
+```
+Birinchi o'rnatish ham, keyingi yangilash ham shu bitta buyruq:
+```bash
+bash /root/chillak-git/server/tort.sh
+```
+Bu usulda kartalar `server/katalog.json` dan olinadi. Kompyuterda yangi karta qo'shsangiz, commit'dan oldin uni yangilang:
+```powershell
+.venv\Scripts\python sayt\manage.py malumot_yig server\katalog.json
+```
+
 **Birinchi safar** serverni tekshiradi, to'siq bo'lsa hech narsa o'rnatmay to'xtaydi. Keyin baza, sayt, Nginx va o'yinlarni o'rnatadi.
 
 **Keyin** zaxira oladi, yangi kodni qo'yadi, sayt ochilmasa eski kodga qaytadi. Baza tuzilishi o'zgargan bo'lsa, u o'zi orqaga qaytmaydi, zaxiradan tiklanadi.
