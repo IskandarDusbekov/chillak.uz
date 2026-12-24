@@ -9,7 +9,7 @@ Ubuntu 22.04+ yoki Debian 12+ uchun. Chillak faqat o'z joylaridan foydalanadi:
 | Nginx | bitta fayl, `zz-chillak.conf` |
 | Xizmatlar | `chillak-sayt`, `chillak-bot`, `chillak-zaxira.timer`, `chillak-https.timer` |
 
-Boshqa saytlarning fayliga tegmaydi. Umumiy tomoni: Nginx qayta o'qitiladi (to'xtamaydi), yetishmagan dasturlar `apt` bilan o'rnatiladi. Sayt 900 MB xotira va 2 yadrodan ortiq ololmaydi.
+Boshqa saytlarning fayliga tegmaydi. Umumiy tomoni: Nginx qayta o'qitiladi (to'xtamaydi), yetishmagan dasturlar `apt` bilan o'rnatiladi. Sayt 900 MB xotira va 1 yadrodan ortiq ololmaydi.
 
 `SERVER_IP` o'rniga server manzilini yozing. Parol va tokenni hech kimga yubormang.
 
