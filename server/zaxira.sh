@@ -13,7 +13,8 @@ hajm=$(du -sm "$MALUMOT" | cut -f1)
 tail -n 12 "$papka/baza.sql" | grep 'dump complete' >/dev/null || toxta "baza to'liq yozilmadi"
 cp "$KOD/server/tikla.sh" "$papka/tikla.sh"
 fayl=$UY/zaxira/chillak-$(date +%Y-%m-%d_%H%M%S).tar.gz
-tar -czf "$papka/arxiv" -C "$papka" baza.sql tikla.sh -C "$UY" .env malumot kod
+# Windows dasturlari zaxiraga kirmaydi: katta, asli kompyuterda bor (dasturlar/tayyor)
+tar -czf "$papka/arxiv" --exclude='malumot/media/windows' -C "$papka" baza.sql tikla.sh -C "$UY" .env malumot kod
 tar -tzf "$papka/arxiv" >/dev/null || toxta "arxiv buzuq chiqdi"
 mv "$papka/arxiv" "$fayl"
 ln -f "$fayl" "$UY/zaxira/oxirgi.tar.gz"

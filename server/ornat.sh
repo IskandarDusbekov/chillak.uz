@@ -122,7 +122,9 @@ ayt "Xizmatlar"
 install -m 644 "$KOD"/server/systemd/chillak-* /etc/systemd/system/
 cat > /usr/local/bin/chillak <<EOF
 #!/bin/sh
-# Masalan: sudo chillak createsuperuser
+# chillak yangila           GitHub'dan oxirgi kodni tortib, saytni yangilaydi
+# chillak createsuperuser   admin ochadi (boshqa so'zlar ham manage.py ga boradi)
+if [ "\$1" = yangila ]; then exec bash /root/chillak-git/server/tort.sh; fi
 cd $KOD/sayt && exec runuser -u $ODAM -- $UY/venv/bin/python manage.py "\$@"
 EOF
 chmod 755 /usr/local/bin/chillak

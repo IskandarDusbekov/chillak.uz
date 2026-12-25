@@ -728,7 +728,7 @@ class SeoTest(TestCase):
 
 class OyinFayllariTest(TestCase):
     def test_yangi_oyinlar_internetsiz_ishlaydi(self):
-        for slug in ("ipak-yoli", "kitob-ichidagi-jang"):
+        for slug in ("ipak-yoli", "kitob-ichidagi-jang", "jonli-orol"):
             papka = settings.OYIN_PAPKA / slug
             html = (papka / "index.html").read_text(encoding="utf8")
             for f in [papka / "index.html", *papka.glob("*.js")]:
@@ -771,3 +771,28 @@ class KatalogTest(TestCase):
         Oyin.objects.filter(slug="ipak-yoli").update(holat="tez_orada")
         call_command("malumot_qosh", self.arxiv, stdout=io.StringIO())
         self.assertEqual(Oyin.objects.get(slug="ipak-yoli").holat, "tez_orada")
+
+    def test_windows_havolasi_fayl_kelgach_yoqiladi(self):
+        k = Kategoriya.objects.create(nom="Dam olish", slug="dam-olish", izoh="x")
+        Oyin.objects.create(nom="Jonli orol", slug="jonli-orol", kategoriya=k, holat="tez_orada", qisqa="x", tavsif="O‘yin tez orada ochiladi", seo_sarlavha="Admin yozgan")
+        (self.papka / "server/kelgan_oyinlar.json").write_text('["jonli-orol"]')
+        chiqish = io.StringIO()
+        call_command("malumot_qosh", self.arxiv, stdout=chiqish)
+        o = Oyin.objects.get(slug="jonli-orol")
+        self.assertEqual((o.holat, o.windows_havola, o.seo_sarlavha), ("tayyor", "", "Admin yozgan"))
+        self.assertNotIn("tez orada", o.tavsif)
+        self.assertIn("Windows fayli hali serverda yo'q", chiqish.getvalue())
+        self.assertNotContains(self.client.get(o.get_absolute_url()), "Yuklab olish")
+        fayl = self.papka / "server/media/windows/jonli-orol-1.0.zip"
+        fayl.parent.mkdir(parents=True)
+        fayl.write_bytes(b"x")
+        call_command("malumot_qosh", self.arxiv, stdout=io.StringIO())
+        o.refresh_from_db()
+        self.assertTrue(o.windowsda)
+        self.assertContains(self.client.get(o.get_absolute_url()), "Jonli orol.exe")
+        self.assertRedirects(self.client.get("/o/jonli-orol/yuklash/"), "https://chillak.uz/media/windows/jonli-orol-1.0.zip", fetch_redirect_response=False)
+        # Admin olib tashlasa, keyingi yangilash qaytarib qo'ymaydi
+        Oyin.objects.filter(pk=o.pk).update(windows_havola="")
+        call_command("malumot_qosh", self.arxiv, stdout=io.StringIO())
+        o.refresh_from_db()
+        self.assertEqual(o.windows_havola, "")

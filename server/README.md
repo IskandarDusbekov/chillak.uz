@@ -27,14 +27,25 @@ Server parolini bir marta so'raydi. Manzil eslab qolinadi, keyingi safar:
 ```bash
 git clone https://github.com/IskandarDusbekov/chillak.uz.git /root/chillak-git
 ```
-Birinchi o'rnatish ham, keyingi yangilash ham shu bitta buyruq:
 ```bash
 bash /root/chillak-git/server/tort.sh
+```
+Keyingi yangilashlar, qaysi papkada bo'lsangiz ham:
+```bash
+chillak yangila
 ```
 Bu usulda kartalar `server/katalog.json` dan olinadi. Kompyuterda yangi karta qo'shsangiz, commit'dan oldin uni yangilang:
 ```powershell
 .venv\Scripts\python sayt\manage.py malumot_yig server\katalog.json
 ```
+
+**Windows dasturi** katta, GitHub'ga ham, zaxiraga ham kirmaydi. Kompyuterda yasaladi va serverga alohida qo'yiladi:
+```powershell
+.venv\Scripts\python dasturlar\yasash.py jonli-orol 1.0 "Jonli orol"
+ssh root@SERVER_IP mkdir -p /srv/chillak/malumot/media/windows
+scp dasturlar\tayyor\jonli-orol-1.0.zip root@SERVER_IP:/srv/chillak/malumot/media/windows/
+```
+Keyin `chillak yangila`: fayl joyida bo'lsa, "Yuklab olish" tugmasi o'zi chiqadi. Boshqa serverga ko'chganda ham shu faylni qayta qo'ying.
 
 **Birinchi safar** serverni tekshiradi, to'siq bo'lsa hech narsa o'rnatmay to'xtaydi. Keyin baza, sayt, Nginx va o'yinlarni o'rnatadi.
 

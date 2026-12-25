@@ -28,9 +28,15 @@ class Command(BaseCommand):
                 # Debian 12 dagi Python bu himoyani bilmasligi mumkin, arxivni esa o'zimiz yig'amiz
                 arxiv.extractall(t, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
             yozuvlar = [y.object for y in serializers.deserialize("json", (t / "market.json").read_text(encoding="utf8"))]
+            # Windows fayli katta, arxivda kelmaydi. Havola faqat fayl serverga qo'yilgach yoqiladi (pastda)
+            windows = {}
+            for y in yozuvlar:
+                if isinstance(y, Oyin) and y.windows_havola:
+                    windows[y.slug], y.windows_havola = y.windows_havola, ""
             with transaction.atomic():
                 yangi = self.qosh(yozuvlar, kelgan, t)
-        eslab.write_text(json.dumps(sorted(kelgan | {y.slug for y in yozuvlar if isinstance(y, Oyin)})))
+                yoqildi = self.windows(windows, kelgan)
+        eslab.write_text(json.dumps(sorted(kelgan | yoqildi | {y.slug for y in yozuvlar if isinstance(y, Oyin)})))
         self.stdout.write("Yangi o'yinlar: " + (", ".join(yangi) or "yo'q"))
 
     def qosh(self, yozuvlar, kelgan, t):
@@ -52,9 +58,11 @@ class Command(BaseCommand):
                     shutil.copytree(t / "oyinlar" / y.slug, joy)
             elif isinstance(y, Oyin) and (bor := self.ochiladigan(y, t)):
                 shutil.copytree(t / "oyinlar" / y.slug, settings.OYIN_PAPKA / y.slug)
-                # Paneldan yozilgan matn qoladi, faqat bo'sh joylar to'ldiriladi
+                # Paneldan yozilgan matn qoladi. Faqat bo'sh joy va "tez orada chiqadi" degan eskirgan matn almashadi
                 for m in ("tavsif", "boshqaruv", "seo_sarlavha", "seo_tavsif", "kalit_sozlar"):
-                    setattr(bor, m, getattr(bor, m) or getattr(y, m))
+                    eski = getattr(bor, m)
+                    if not eski or "tez orada" in eski.lower() or "tayyorlanyapti" in eski:
+                        setattr(bor, m, getattr(y, m))
                 bor.holat, bor.brauzerda, bor.bannerda = Oyin.Holat.TAYYOR, True, bor.bannerda or y.bannerda
                 bor.save()
                 oyinlar[y.pk] = bor
@@ -70,6 +78,20 @@ class Command(BaseCommand):
         if y.holat != Oyin.Holat.TAYYOR or not (t / "oyinlar" / y.slug).is_dir() or (settings.OYIN_PAPKA / y.slug).exists():
             return None
         return Oyin.objects.filter(slug=y.slug, holat=Oyin.Holat.TEZ_ORADA, brauzer_havola="").first()
+
+    def windows(self, havolalar, kelgan):
+        """Yuklash havolasini bir marta qo'yadi: admin keyin olib tashlasa, qaytib kelmaydi."""
+        yoqildi = set()
+        for slug, havola in havolalar.items():
+            ichki = havola.partition("/media/")[2]
+            if f"{slug}#windows" in kelgan:
+                continue
+            if ichki and not (Path(settings.MEDIA_ROOT) / ichki).is_file():
+                self.stdout.write(f"{slug}: Windows fayli hali serverda yo'q ({settings.MEDIA_ROOT}/{ichki}), tugmasi chiqmaydi")
+                continue
+            Oyin.objects.filter(slug=slug, windows_havola="").update(windows_havola=havola, windowsda=True)
+            yoqildi.add(f"{slug}#windows")
+        return yoqildi
 
     def rasm(self, t, *rasmlar):
         for r in filter(None, rasmlar):

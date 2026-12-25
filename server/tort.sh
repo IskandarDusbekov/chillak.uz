@@ -2,6 +2,7 @@
 # Serverda: GitHub'dan oxirgi kodni tortib, birinchi safar o'rnatadi, keyin yangilaydi.
 #   git clone https://github.com/IskandarDusbekov/chillak.uz.git /root/chillak-git
 #   bash /root/chillak-git/server/tort.sh
+# Birinchi o'rnatishdan keyin shuning o'zi: chillak yangila
 set -euo pipefail
 umask 022
 # Tortish paytida shu faylning o'zi ham yangilanadi, shuning uchun hammasi bitta funksiyada
@@ -10,7 +11,9 @@ asosiy() {
   local repo
   repo=$(dirname "$(dirname "$(readlink -f "$0")")")
   cd "$repo"
-  git pull -q --ff-only || { echo "XATO: GitHub'dan tortib bo'lmadi" >&2; exit 1; }
+  echo "GitHub'dan yangi kod olinmoqda..."
+  timeout --foreground 300 git pull --ff-only || { echo "XATO: GitHub'dan tortib bo'lmadi. Sayt o'zgarmadi, internetni tekshirib qayta urinib ko'ring" >&2; exit 1; }
+  echo "Fayllar tayyorlanmoqda..."
   ish=$(mktemp -d)
   trap 'rm -rf "$ish"' EXIT
   git archive --prefix=kod/ HEAD | tar -xf - -C "$ish"

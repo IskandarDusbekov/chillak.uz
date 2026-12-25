@@ -29,6 +29,7 @@ Chillak o'zimiz yasagan o'yinlar sayti. Odam kiradi, bir daqiqada o'yin topadi, 
 | Registon Minorasi | Tezkor | `oyinlar/registon-minorasi`, marketga ulangan | Haqiqiy telefonda sinov, o'yindan olingan muqova | 1 |
 | Ipak yo'li | Strategiya | `oyinlar/ipak-yoli`, marketga ulangan, internetsiz ishlaydi | Haqiqiy telefonda sinov | 1 |
 | Kitob ichidagi jang | Tezkor | `oyinlar/kitob-ichidagi-jang`, marketga ulangan, internetsiz ishlaydi | Haqiqiy telefonda sinov | 1 |
+| Jonli orol | Dam olish | `oyinlar/jonli-orol`, marketga ulangan. Windows: `dasturlar/yasash.py`, ZIP 146 MB | Haqiqiy telefonda sinov, exe imzosi | 1 |
 | Mantiq Ustaxonasi | Boshqotirma | Claude artifact | Faylni olish, shriftni ichiga solish, telefonda sinov | 1 |
 | Fizika dunyosi | Tajriba | Claude artifact | Xuddi shu | 1 |
 | Ariq | Dam olish | `jonli dunyo/ariq` | Arzon telefonda sinov. Sifat sozlamasi kodda bor (Avto, Chiroyli, O'rtacha, Yengil) | 2 |
@@ -36,7 +37,7 @@ Chillak o'zimiz yasagan o'yinlar sayti. Odam kiradi, bir daqiqada o'yin topadi, 
 
 **Hal qilinmagan:** Parchalangan sir marketda "Tez orada" bo'lib turibdi. U hozircha tayyor o'yin emas, do'st chaqirish aksiyasining namunasi: umumiy mozaika uchun server kerak, natijalari hozir sun'iy.
 
-**Zaxira:** Jonli orol, Havoda ushla. Ularga 6-bosqichgacha tegmaymiz.
+**Zaxira:** Havoda ushla. Ularga 6-bosqichgacha tegmaymiz.
 
 **Shoshilinch:** `jonli dunyo` papkasida git yo'q. Disk buzilsa, Ariq va Temur kodi yo'qolishi mumkin. Birinchi ish shu.
 
@@ -109,6 +110,7 @@ Tezkor, Boshqotirma, Strategiya, Dam olish, Tajriba. Filtrlar: Brauzerda, Window
 - **Vosita: Electron.** Temur unda allaqachon yig'ilgan, Tauri sinovi kerak emas.
 - Hozirgi tayyor papka ochilgan holda 360 MB. O'rnatuvchining siqilgan hajmi hali o'lchanmagan. Keraksiz til fayllarini olib tashlab kichraytiramiz.
 - Hozir faqat papka bor, o'rnatuvchi yo'q. Uni yasaymiz.
+- Brauzer o'yinidan dastur yasash tayyor: `dasturlar/yasash.py` (Jonli orol shunda yig'ilgan).
 - **Bepul qism:** Xorazm, Mo'g'uliston va Hirot. Uchalasi o'yin boshidan ochiq.
 - **Pulik qism:** qolgan 10 ta yurish. Bepul qismdagi yutuqlar saqlanib qoladi.
 - Bepul qism chala emas, o'z yakuni bor kichik o'yin bo'lishi kerak.

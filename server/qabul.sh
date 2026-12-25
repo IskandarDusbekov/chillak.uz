@@ -4,7 +4,7 @@
 root_kerak
 KELGAN=$(readlink -f "${1:?papka}")
 exec 9>"$QULF"
-flock -w 120 9 || toxta "Chillakda boshqa ish ketyapti, birozdan keyin qayta urinib ko'ring"
+flock -n 9 || { echo "Chillakda boshqa ish ketyapti, 2 daqiqagacha kutaman..."; flock -w 120 9; } || toxta "Chillakda boshqa ish ketyapti, birozdan keyin qayta urinib ko'ring"
 
 # Birinchi o'rnatish chala qolgan bo'lsa ham, qaytadan "birinchi" hisoblanadi
 yangilash=0

@@ -288,24 +288,24 @@
   "nom": "Jonli orol",
   "slug": "jonli-orol",
   "kategoriya": 4,
-  "holat": "tez_orada",
-  "qisqa": "Kichik orolni jonlantiring va kuzating",
-  "tavsif": "Dengiz o‘rtasida kichik orol bor. Siz uni asta-sekin jonlantirasiz va nimalar o‘zgarishini kuzatasiz.\n\nO‘yinda shoshilish shart emas: raqib yo‘q, yutqazish ham yo‘q. Orolga qarab o‘tirishning o‘zi ham dam olish.\n\n6 yoshdan mos. O‘yin hozir tayyorlanyapti, tez orada brauzerda ochiladi. Sevimlilarga qo‘shib qo‘ysangiz, chiqqanda oson topasiz.",
-  "boshqaruv": "",
+  "holat": "tayyor",
+  "qisqa": "Kichik orolga uy, mayoq va daraxt qo‘ying, u jonlanadi",
+  "tavsif": "Dengiz o‘rtasida kichik orol bor: qoyalar, soy va sharshara. Siz unga uy, mayoq, tegirmon, ko‘prik va daraxtlar qo‘yasiz, orol esa ko‘z oldingizda jonlanadi.\n\nNarsalar bir-biriga o‘zi moslashadi. Tegirmon g‘ildiragi suvga buriladi, qiyalikka qo‘yilgan yo‘l zinapoya bo‘ladi, yonma-yon panjaralar ulanadi. Kiyim kiygan sichqonlar yo‘lda sayr qiladi, otlar o‘t yeydi, tipratikan maysa orasida yuradi.\n\nKunning uch payti bor: oltin soat, tun va kunduz. Tunda derazalar va chiroqlar yonadi, mayoq dengizni yoritadi, chirildoqlar sayraydi. “Kino” tugmasi orolni sekin aylantirib ko‘rsatadi.\n\nRaqib ham, vaqt ham yo‘q, yutqazish ham mumkin emas. Orolingiz saqlanib qoladi. O‘yin telefonda va kompyuterda brauzerda ochiladi, Windows uchun alohida dasturi ham bor.",
+  "boshqaruv": "Pastdan narsa tanlang va orolga bosing\nBir barmoq yoki sichqoncha bilan aylantiring, ikki barmoq yoki g‘ildirak bilan yaqinlashtiring\nXato qo‘ysangiz, “Orqaga” ni bosing (klaviaturada Z)\n“Tun” va “Kunduz” bilan kun paytini almashtiring\n“Kino” ni bosib, orolni tomosha qiling (klaviaturada K)",
   "yosh": 6,
   "seo_sarlavha": "Jonli orol: sokin orol o‘yini o‘zbek tilida | Chillak",
-  "seo_tavsif": "Kichik orolni jonlantiring va undagi hayot qanday o‘zgarishini kuzating. Shoshirmaydigan, dam olish uchun o‘zbekcha o‘yin, tez orada brauzerda.",
-  "kalit_sozlar": "orol o‘yini, sokin o‘yin, dam olish o‘yini, tabiat o‘yini, bolalar o‘yini",
+  "seo_tavsif": "Dengizdagi kichik orolga uy, mayoq, ko‘prik va daraxt qo‘ying, tunda chiroqlar yonishini kuzating. Sokin 3D o‘yin, brauzerda va Windows’da bepul.",
+  "kalit_sozlar": "orol o‘yini, qurish o‘yini, sokin o‘yin, dam olish o‘yini, 3d o‘yin, tabiat o‘yini, bolalar o‘yini, windows o‘yini",
   "muqova": "",
   "banner": "",
-  "bannerda": false,
-  "banner_matn": "",
+  "bannerda": true,
+  "banner_matn": "O‘z orolingizni quring va kuzating.",
   "tolov": "bepul",
   "narx": null,
   "brauzer_havola": "",
-  "windows_havola": "",
+  "windows_havola": "https://chillak.uz/media/windows/jonli-orol-1.0.zip",
   "brauzerda": true,
-  "windowsda": false,
+  "windowsda": true,
   "yuklab_olish": false,
   "ochilgan": 0,
   "tartib": 8,
@@ -412,6 +412,16 @@
   "raqam": "1.0",
   "yangiliklar": "",
   "chiqqan": "2026-12-25T15:10:36.056Z"
+ }
+},
+{
+ "model": "market.versiya",
+ "pk": 5,
+ "fields": {
+  "oyin": 8,
+  "raqam": "1.0",
+  "yangiliklar": "",
+  "chiqqan": "2026-12-25T15:33:43.153Z"
  }
 }
 ]
