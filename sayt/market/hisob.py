@@ -3,15 +3,26 @@
 from django.conf import settings
 from django.core.cache import cache
 from django.http import HttpResponse
+from django.utils.functional import SimpleLazyObject
 
-from .models import Hisob
+from .models import Hisob, Sahifa, Sozlama
 
 SEANS = "hisob"
+SEANS_BELGI = "hisob_belgi"
 
 
 def _ol(request):
     pk = request.session.get(SEANS)
-    return Hisob.objects.filter(pk=pk, bloklangan=False).first() if pk else None
+    h = Hisob.objects.filter(pk=pk, bloklangan=False).first() if pk else None
+    # “Hamma qurilmalardan chiqish” bosilgan bo'lsa, eski kirishlar o'tmaydi
+    return h if h and h.seans == request.session.get(SEANS_BELGI, "") else None
+
+
+def kirgiz(request, hisob):
+    request.session.cycle_key()
+    request.session[SEANS] = hisob.pk
+    request.session[SEANS_BELGI] = hisob.seans
+    request.hisob = hisob
 
 
 def hisob_qatlami(keyingi):
@@ -23,7 +34,11 @@ def hisob_qatlami(keyingi):
 
 
 def hisob_shablonga(request):
-    return {"hisob": getattr(request, "hisob", None)}
+    return {
+        "hisob": getattr(request, "hisob", None),
+        "sozlama": SimpleLazyObject(Sozlama.ol),
+        "sahifalar": Sahifa.objects.filter(korinadi=True, menyuda=True),
+    }
 
 
 def kop_sorov(request, nom, soni, soniya):

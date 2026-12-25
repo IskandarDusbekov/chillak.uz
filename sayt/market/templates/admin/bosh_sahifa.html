@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% block bodyclass %}{{ block.super }} holat-sahifa{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}<div class="ust"><h1>Bosh sahifa</h1><a class="qosh" href="/" target="_blank" rel="noopener">Saytda ko‘rish</a></div>{% endblock %}
+{% block content %}
+<p class="izohcha">Bu yerdagi tartib saytdagi tartib bilan bir xil. O‘zgarish darrov ko‘rinadi.</p>
+<section class="quti"><h2>E’lon <a href="{{ sozlama_manzil }}#elon">Tahrirlash</a></h2>
+<p>{% if soz.elon_yoqilgan and soz.elon_matn %}{{ soz.elon_matn }}{% else %}<span class="yoq">Hozir e’lon yo‘q. Yangi o‘yin yoki yangilik chiqqanda yoqing, hamma sahifaning tepasida turadi.</span>{% endif %}</p></section>
+<section class="quti"><h2>Banner <a href="{% url 'admin:market_oyin_changelist' %}">O‘yinlardan qo‘shish</a></h2>
+<ul class="ishlar bosh-royxat">{% for o in bannerlar %}<li>{% if o.banner_rasm %}<img src="{{ o.banner_rasm }}" alt="" width="120">{% endif %}<div><a href="{% url 'admin:market_oyin_change' o.pk %}">{{ o.nom }}</a> <span>{% firstof o.banner_matn soz.banner_matni %}</span>{% if o.holat == "qoralama" %} <span class="holat">Yashirin, saytda chiqmaydi</span>{% endif %}</div>
+<form method="post" action="{% url 'admin:tez' 'oyin' o.pk %}">{% csrf_token %}<input type="hidden" name="qayt" value="{{ request.path }}"><button class="t" name="amal" value="banner">Olib tashlash</button></form></li>{% endfor %}
+<li><div><b>{{ soz.doska_sarlavha }}</b> <span>{{ soz.doska_matn }}</span>{% if not soz.doska_yoqilgan %} <span class="holat">Yashirin</span>{% endif %}</div><a class="t" href="{{ sozlama_manzil }}#banner">Tahrirlash</a></li></ul></section>
+<section class="quti"><h2>O‘yinlar qatorlari <a href="{% url 'admin:market_boshqator_add' %}">Yangi qator</a></h2>
+<ul class="ishlar bosh-royxat">{% for q, soni in qatorlar %}<li><div><a href="{% url 'admin:market_boshqator_change' q.pk %}">{{ q.sarlavha }}</a> <span>{{ q.get_tur_display }}{% if q.kategoriya %}: {{ q.kategoriya }}{% endif %}, {{ soni }} ta o‘yin</span>{% if not q.korinadi %} <span class="holat">Yashirin</span>{% elif not soni %} <span class="holat">O‘yin yo‘q, chiqmaydi</span>{% endif %}</div>
+<form method="post" action="{% url 'admin:tez' 'qator' q.pk %}">{% csrf_token %}<input type="hidden" name="qayt" value="{{ request.path }}"><button class="t" name="amal" value="korinadi">{{ q.korinadi|yesno:"Yashirish,Ko‘rsatish" }}</button><button class="t oq" name="amal" value="yuqori" aria-label="{{ q.sarlavha }}: yuqoriga"{% if forloop.first %} disabled{% endif %}>↑</button><button class="t oq" name="amal" value="pastga" aria-label="{{ q.sarlavha }}: pastga"{% if forloop.last %} disabled{% endif %}>↓</button></form></li>{% endfor %}</ul></section>
+{% endblock %}

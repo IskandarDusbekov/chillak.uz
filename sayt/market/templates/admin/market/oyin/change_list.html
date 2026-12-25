@@ -1,0 +1,28 @@
+{% extends "admin/change_list.html" %}{% load admin_list chillak %}
+{% block bodyclass %}{{ block.super }} holat-sahifa{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}<div class="ust"><h1>O‘yinlar</h1>{% if has_add_permission %}<a class="qosh" href="{% url 'admin:market_oyin_add' %}">Yangi o‘yin</a>{% endif %}</div>{% endblock %}
+{% block content %}
+<div class="oyin-tepa"><nav class="davr" aria-label="Holat">{% for qiymat, nom, soni in holatlar %}<a href="{% manzil holat__exact=qiymat p='' %}"{% if holat == qiymat %} aria-current="page"{% endif %}>{{ nom }} <b>{{ soni }}</b></a>{% endfor %}</nav>
+<div id="changelist">{% search_form cl %}</div></div>
+<ul class="oyin-kartalar">{% for o in cl.result_list %}
+<li class="oyin-karta">
+  <a class="rasm" href="{% url 'admin:market_oyin_change' o.pk %}" tabindex="-1" aria-hidden="true">{% if o.muqova_rasm %}<img src="{{ o.muqova_rasm }}" alt="" loading="lazy">{% endif %}</a>
+  <div class="ichi">
+    <h2><a href="{% url 'admin:market_oyin_change' o.pk %}">{{ o.nom }}</a> <span class="holat {{ o.holat }}">{% if o.holat == "qoralama" %}Yashirin{% elif o.holat == "tayyor" %}Ochiq{% else %}Tez orada{% endif %}</span></h2>
+    <p>{{ o.kategoriya }}, {{ o.get_tolov_display|lower }}{% if o.narx %}, {{ o.narx }} so‘m{% endif %}{% if o.versiya %}, versiya {{ o.versiya.raqam }}{% endif %}. {{ o.ochilgan }} marta ochilgan.</p>
+    {% with kam=o.kamchiliklar %}{% if kam %}<p class="kam">Yetishmaydi: {{ kam|join:", " }}</p>{% endif %}{% endwith %}
+    <div class="amallar">
+      <a class="t asosiy" href="{% url 'admin:market_oyin_change' o.pk %}">Tahrirlash</a>
+      <a class="t" href="{{ o.get_absolute_url }}" target="_blank" rel="noopener">Saytda ko‘rish</a>
+      <a class="t" href="{% url 'admin:oyin_hisoboti' o.pk %}">Statistika</a>
+    </div>
+  </div>
+  {% if ozgartira %}<form class="tez" method="post" action="{% url 'admin:tez' 'oyin' o.pk %}">{% csrf_token %}<input type="hidden" name="qayt" value="{{ request.get_full_path }}">
+    <div class="uchta" role="group" aria-label="{{ o.nom }}: holati">{% for q, n in tez_holatlar %}<button name="amal" value="{{ q }}"{% if o.holat == q %} aria-pressed="true"{% endif %}>{{ n }}</button>{% endfor %}</div>
+    <div class="ikkinchi"><button class="t" name="amal" value="banner" aria-pressed="{{ o.bannerda|yesno:'true,false' }}">{{ o.bannerda|yesno:"Bannerda turibdi,Bannerga qo‘yish" }}</button>
+    {% if tartiblash %}<button class="t oq" name="amal" value="yuqori" aria-label="{{ o.nom }}: yuqoriga"{% if forloop.first %} disabled{% endif %}>↑</button><button class="t oq" name="amal" value="pastga" aria-label="{{ o.nom }}: pastga"{% if forloop.last %} disabled{% endif %}>↓</button>{% endif %}</div>
+  </form>{% endif %}
+</li>{% empty %}<li class="yoq">Bunday o‘yin topilmadi.</li>{% endfor %}</ul>
+{% pagination cl %}
+{% endblock %}

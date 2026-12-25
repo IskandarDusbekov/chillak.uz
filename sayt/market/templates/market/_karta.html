@@ -1,5 +1,5 @@
 <article class="karta" data-slug="{{ o.slug }}">
-  <div class="rasm">{% if o.muqova_rasm %}<img src="{{ o.muqova_rasm }}" alt="" loading="lazy">{% else %}<svg class="chiz"><use href="#odamcha"/></svg>{% endif %}
+  <div class="rasm">{% if o.muqova_rasm %}<img src="{{ o.muqova_rasm }}" alt="{{ o.nom }} o‘yini" loading="lazy">{% else %}<svg class="chiz"><use href="#odamcha"/></svg>{% endif %}
   {% if not o.tayyor %}<span class="holat">Tez orada</span>{% elif o.yangi %}<span class="holat yangi">Yangi</span>{% endif %}
   <button class="sevimli" type="button" data-sevimli="{{ o.slug }}" aria-pressed="false" aria-label="{{ o.nom }}: sevimlilarga qo‘shish"><svg class="i"><use href="#i-yulduz"/></svg></button></div>
   <div class="ost"><h3><a href="{{ o.get_absolute_url }}">{{ o.nom }}</a></h3><p>{{ o.qisqa }}</p>{% include "market/_yorliqlar.html" %}</div>

@@ -2,12 +2,13 @@ from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Q, Sum, TextField
+from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
 
-from . import oyin_zip
-from .models import Hisob, Kategoriya, Oyin, Skrinshot, Versiya, Voqea, versiya_raqami
+from . import oyin_zip, seo
+from .models import BoshQator, Hisob, Kategoriya, Oyin, Sahifa, Skrinshot, Sozlama, Versiya, Voqea, versiya_raqami
 from .templatetags.chillak import davomiylik
 
 
@@ -16,6 +17,20 @@ def rasm_korsat(manzil, eni=96):
 
 
 class Royxat(admin.ModelAdmin):
+    @admin.display(description="Google'da shunday chiqadi")
+    def google_korinishi(self, x):
+        """Yozish paytida boshqaruv.js shu yerni yangilab turadi. data-*: maydon bo'sh qolsa chiqadigan matn."""
+        if not x.pk:
+            return "Saqlagandan keyin ko'rinadi"
+        qiymat = x.seo_sarlavha, x.seo_tavsif
+        x.seo_sarlavha = x.seo_tavsif = ""
+        zaxira = seo.sarlavha(x), seo.tavsif(x)
+        x.seo_sarlavha, x.seo_tavsif = qiymat
+        return format_html(
+            '<span class="google" data-sarlavha="{}" data-tavsif="{}"><i>chillak.uz{}</i><b>{}</b><span>{}</span></span>',
+            *zaxira, x.get_absolute_url(), seo.sarlavha(x), seo.tavsif(x),
+        )
+
     def changelist_view(self, request, extra_context=None):
         nom = str(self.opts.verbose_name_plural).capitalize()
         return super().changelist_view(request, {"title": nom, **(extra_context or {})})
@@ -121,42 +136,48 @@ class OyinForma(forms.ModelForm):
 @admin.register(Oyin)
 class OyinAdmin(Royxat):
     form = OyinForma
-    list_display = ["rasmi", "nom", "versiyasi", "holat", "kategoriya", "tolov", "narx", "bannerda", "tartib", "ochilgan", "hisobot"]
-    list_display_links = ["rasmi", "nom"]
-    list_editable = ["holat", "kategoriya", "tolov", "narx", "bannerda", "tartib"]
+    list_display = ["nom"]  # ko'rinishi templates/admin/market/oyin/change_list.html da
     list_filter = ["holat", "tolov", "kategoriya"]
     list_select_related = ["kategoriya"]
     search_fields = ["nom", "qisqa"]
-    actions = ["tayyor_qil", "tez_orada_qil", "yashir"]
-    readonly_fields = ["ochilgan", "muqova_hozir", "banner_hozir", "fayl_holati", "hozirgi_versiya"]
+    actions = None
+    readonly_fields = ["google_korinishi", "muqova_hozir", "banner_hozir", "fayl_holati", "hozirgi_versiya"]
     prepopulated_fields = {"slug": ["nom"]}
     inlines = [VersiyaInline, SkrinshotInline]
-    save_on_top = True
     fieldsets = [
-        ("Asosiy", {"fields": ["nom", "slug", "kategoriya", "holat", "qisqa", "tavsif", "boshqaruv", "yosh"]}),
-        ("O'yin", {"fields": ["fayl_holati", "fayl", "yuklab_olish", "brauzerda", "windowsda", "windows_havola", "brauzer_havola"]}),
+        ("Asosiy", {"classes": ["b-asosiy"], "fields": ["nom", "slug", "kategoriya", "holat", "qisqa", "tavsif", "boshqaruv", "yosh"]}),
+        ("O'yin fayli", {"fields": ["fayl_holati", "fayl", "yuklab_olish", "brauzerda", "windowsda", "windows_havola", "brauzer_havola"]}),
         ("Yangi versiya", {"fields": ["hozirgi_versiya", "yangi_versiya", "yangiliklar"]}),
-        ("Rasmlar", {"fields": ["muqova_hozir", "muqova", "banner_hozir", "banner", "bannerda"]}),
+        ("Rasm va banner", {"classes": ["b-rasm"], "fields": ["muqova_hozir", "muqova", "banner_hozir", "banner", "bannerda", "banner_matn"]}),
+        ("SEO", {"classes": ["b-seo"], "fields": ["google_korinishi", "seo_sarlavha", "seo_tavsif", "kalit_sozlar"]}),
         ("Narx", {"fields": ["tolov", "narx"]}),
-        ("Ro'yxatdagi o'rni", {"fields": ["tartib", "ochilgan"]}),
     ]
 
-    @admin.display(description="")
-    def rasmi(self, o):
-        return rasm_korsat(o.muqova_rasm)
+    class Media:
+        js = ["market/boshqaruv.js"]
 
-    @admin.display(description="versiya")
-    def versiyasi(self, o):
-        return o.versiya or "-"
+    def changelist_view(self, request, extra_context=None):
+        soni = dict(Oyin.objects.order_by().values_list("holat").annotate(Count("pk")))
+        H = Oyin.Holat
+        nomlar = [(H.TAYYOR, "Ochiq"), (H.TEZ_ORADA, "Tez orada"), (H.QORALAMA, "Yashirin")]
+        malumot = {
+            "holat": request.GET.get("holat__exact", ""),
+            "holatlar": [("", "Hammasi", sum(soni.values())), *((q, n, soni.get(q, 0)) for q, n in nomlar)],
+            "tez_holatlar": [(H.TAYYOR, "Ochiq"), (H.TEZ_ORADA, "Tez orada"), (H.QORALAMA, "Yashirish")],
+            "ozgartira": self.has_change_permission(request),
+            "tartiblash": not request.GET,  # saralangan ro'yxatda tartib boshqacha ko'rinadi
+        }
+        return super().changelist_view(request, malumot | (extra_context or {}))
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        o = self.get_object(request, object_id)
+        nom = {"title": o.nom, "subtitle": None} if o else {}
+        return super().change_view(request, object_id, form_url, nom | (extra_context or {}))
 
     @admin.display(description="saytdagi versiya")
     def hozirgi_versiya(self, o):
         v = o.versiya
         return f"{v.raqam}, {timezone.localtime(v.chiqqan):%d.%m.%Y}" if v else "Hali chiqmagan"
-
-    @admin.display(description="")
-    def hisobot(self, o):
-        return format_html('<a href="{}">Statistika</a>', reverse("admin:oyin_hisoboti", args=[o.pk]))
 
     @admin.display(description="hozirgi muqova")
     def muqova_hozir(self, o):
@@ -214,24 +235,20 @@ class OyinAdmin(Royxat):
             self.log_change(request, o, f"Holat: {o.get_holat_display()}")
             messages.success(request, f"{o.nom}: {o.get_holat_display()}")
 
-    @admin.action(description="Saytda ochish (Tayyor)")
-    def tayyor_qil(self, request, queryset):
-        self._holat(request, queryset, Oyin.Holat.TAYYOR)
-
-    @admin.action(description="“Tez orada” qilish")
-    def tez_orada_qil(self, request, queryset):
-        self._holat(request, queryset, Oyin.Holat.TEZ_ORADA)
-
-    @admin.action(description="Saytdan yashirish")
-    def yashir(self, request, queryset):
-        self._holat(request, queryset, Oyin.Holat.QORALAMA)
-
 
 @admin.register(Kategoriya)
 class KategoriyaAdmin(Royxat):
     list_display = ["nom", "izoh", "belgi", "oyinlari", "tartib"]
     list_editable = ["tartib"]
     prepopulated_fields = {"slug": ["nom"]}
+    readonly_fields = ["google_korinishi"]
+    fieldsets = [
+        ("Bo'lim", {"fields": ["nom", "slug", "izoh", "belgi", "tartib"]}),
+        ("SEO", {"classes": ["b-seo"], "fields": ["google_korinishi", "seo_sarlavha", "seo_tavsif"]}),
+    ]
+
+    class Media:
+        js = ["market/boshqaruv.js"]
 
     @admin.display(description="o'yinlar")
     def oyinlari(self, k):
@@ -271,3 +288,79 @@ class HisobAdmin(Royxat):
 
     def has_add_permission(self, request):
         return False
+
+
+@admin.register(Sozlama)
+class SozlamaAdmin(admin.ModelAdmin):
+    fieldsets = [
+        ("E'lon", {"classes": ["b-elon"], "fields": ["elon_yoqilgan", "elon_matn", "elon_havola"]}),
+        ("Banner", {"classes": ["b-banner"], "fields": ["banner_matni", "doska_yoqilgan", "doska_sarlavha", "doska_matn", "doska_tugma", "doska_havola"]}),
+        ("Aloqa va havolalar", {"classes": ["b-aloqa"], "fields": ["oyoq_matn", "telegram_kanal", "instagram", "youtube", "email"]}),
+        ("Kirish va bot", {"classes": ["b-kirish"], "fields": ["kirish_yoqilgan", "bot_salom"]}),
+        ("Google'da ko'rinishi", {"classes": ["b-google"], "fields": ["qidiruv_sarlavha", "qidiruv_tavsif", "bosh_matn", "ulashish_rasmi", "google_kod", "yandex_kod"]}),
+    ]
+
+    class Media:
+        js = ["market/boshqaruv.js"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        Sozlama.objects.get_or_create(pk=1)
+        return redirect("admin:market_sozlama_change", 1)
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        return super().change_view(request, object_id, form_url, {"title": "Sozlamalar", "subtitle": None, "show_save_and_continue": False} | (extra_context or {}))
+
+    def response_change(self, request, obj):
+        messages.success(request, "Sozlamalar saqlandi. Saytda darrov ko'rinadi.")
+        return redirect("admin:market_sozlama_change", 1)
+
+
+@admin.register(Sahifa)
+class SahifaAdmin(Royxat):
+    list_display = ["nom", "manzili", "korinadi", "menyuda", "tartib"]
+    list_editable = ["korinadi", "menyuda", "tartib"]
+    actions = None
+    prepopulated_fields = {"slug": ["nom"]}
+    formfield_overrides = {TextField: {"widget": forms.Textarea(attrs={"rows": 22})}}
+    fieldsets = [
+        ("Sahifa", {"fields": ["nom", "slug", "matn", "korinadi", "menyuda", "tartib"]}),
+        ("SEO", {"classes": ["b-seo"], "fields": ["google_korinishi", "seo_sarlavha", "seo_tavsif"]}),
+    ]
+
+    class Media:
+        js = ["market/boshqaruv.js"]
+
+    def has_delete_permission(self, request, obj=None):
+        # /yordam/ manzili kodga bog'langan: yashirish mumkin, o'chirib bo'lmaydi
+        return super().has_delete_permission(request, obj) and not (obj and obj.slug == "yordam")
+
+    @admin.display(description="saytda")
+    def manzili(self, s):
+        return format_html('<a href="{0}" target="_blank" rel="noopener">{0}</a>', s.get_absolute_url())
+
+    def get_readonly_fields(self, request, obj=None):
+        return ["google_korinishi", *(["slug"] if obj else [])]
+
+    def get_prepopulated_fields(self, request, obj=None):
+        return {} if obj else self.prepopulated_fields
+
+
+@admin.register(BoshQator)
+class BoshQatorAdmin(admin.ModelAdmin):
+    fields = ["sarlavha", "tur", "kategoriya", "oyinlar", "soni", "belgi", "korinadi"]
+    filter_horizontal = ["oyinlar"]
+
+    def changelist_view(self, request, extra_context=None):
+        return redirect("admin:bosh_sahifa")
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            oxirgi = BoshQator.objects.order_by("tartib").last()
+            obj.tartib = oxirgi.tartib + 1 if oxirgi else 1
+        super().save_model(request, obj, form, change)

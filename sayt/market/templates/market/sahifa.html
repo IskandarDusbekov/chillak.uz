@@ -1,0 +1,7 @@
+{% extends "market/asos.html" %}{% load chillak %}
+{% block nom %}{{ s.nom }} | Chillak{% endblock %}
+{% block asosiy %}
+{% if not s.korinadi %}<p class="qoralama">Yopiq sahifa: buni faqat admin ko‘radi.</p>{% endif %}
+<header class="sarlavha"><h1>{{ s.nom }}</h1></header>
+<div class="matn">{{ s.matn|sahifa_matni }}</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "admin/base_site.html" %}
+{% block bodyclass %}{{ block.super }} holat-sahifa{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}<div class="ust"><h1>SEO</h1>{% if sozlay_oladi %}<a class="qosh" href="{{ sozlama_manzil }}#google">Sayt sozlamasi</a>{% endif %}</div>{% endblock %}
+{% block content %}
+<p class="izohcha">Odamlar o‘yinlarni Google va Yandex’dan topishi uchun nima yaxshi, nima yetishmayotgani shu yerda.</p>
+<dl class="sonlar">
+  <div><dt>O‘yinlarning o‘rtacha bahosi</dt><dd>{{ ortacha }}%</dd></div>
+  <div><dt>Google’ga ochiq sahifalar</dt><dd>{{ sitemap_soni }}</dd></div>
+</dl>
+<div class="ikkita">
+<section class="quti"><h2>Butun sayt</h2><ul class="seo-ishlar">{% for bor, nima, nega in ishlar %}<li{% if bor %} class="bor"{% endif %}><svg class="i" viewBox="0 0 24 24" aria-hidden="true">{% if bor %}<path d="M5 12.500l4.500 4.500L19 7.500"/>{% else %}<circle cx="12" cy="12" r="8"/>{% endif %}</svg><b>{{ nima }}{% if not bor %}: hali yo‘q{% endif %}</b><span>{{ nega }}</span></li>{% endfor %}</ul></section>
+<section class="quti"><h2>Google’ga qo‘shish</h2><ol class="seo-qadam">
+<li><a href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console</a> ni oching, “URL prefix” ga <code>{{ asos }}</code> yozing.</li>
+<li>“HTML tag” usulini tanlang, <code>content=</code> dagi kodni <a href="{{ sozlama_manzil }}#google">sayt sozlamasiga</a> qo‘ying va “Verify” bosing.</li>
+<li>“Sitemaps” bo‘limiga shuni yuboring: <code>{{ sitemap }}</code></li></ol></section>
+</div>
+<section class="quti"><h2>O‘yinlar</h2><ul class="seo-royxat">{% for q in oyinlar %}<li>
+<span class="ball {% if q.ball >= 85 %}zor{% elif q.ball >= 50 %}orta{% endif %}" title="SEO bahosi">{{ q.ball }}</span>
+<div class="google"><i>chillak.uz{{ q.x.get_absolute_url }}</i><b>{{ q.sarlavha }}</b><span>{{ q.tavsif }}</span></div>
+<div class="seo-kam"><h3>{{ q.x.nom }}{% if not q.x.tayyor %} <span class="holat">Tez orada</span>{% endif %}</h3>{% if q.kam %}<ul>{% for nima, joy in q.kam %}<li><a href="{{ q.tahrir }}#{{ joy }}">Yetishmaydi: {{ nima }}</a></li>{% endfor %}</ul>{% else %}<p>Hammasi joyida</p>{% endif %}<a class="t" href="{{ q.tahrir }}#seo">Tahrirlash</a></div></li>{% endfor %}</ul></section>
+<section class="quti"><h2>Bo‘limlar va sahifalar</h2><ul class="seo-royxat oddiy">{% for q in boshqalar %}<li><div class="google"><i>chillak.uz{{ q.x.get_absolute_url }}</i><b>{{ q.sarlavha }}</b><span>{{ q.tavsif }}</span></div><a class="t" href="{{ q.tahrir }}#seo">Tahrirlash</a></li>{% endfor %}</ul></section>
+{% endblock %}

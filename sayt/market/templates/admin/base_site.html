@@ -1,9 +1,9 @@
 {% extends "admin/base.html" %}{% load static %}
 {% block title %}{{ title }} | Chillak boshqaruvi{% endblock %}
 {% block extrastyle %}{{ block.super }}<link rel="icon" href="{% static 'market/belgi.svg' %}"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Nunito:wght@800&display=swap">{% endblock %}
-{% block responsive %}{{ block.super }}<link rel="stylesheet" href="{% static 'market/boshqaruv.css' %}?v=8">{% endblock %}
+{% block responsive %}{{ block.super }}<link rel="stylesheet" href="{% static 'market/boshqaruv.css' %}?v=13">{% endblock %}
 {% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">Chillak <span>boshqaruvi</span></a></div>{% if yon_menyu %}<button type="button" class="yon-och" aria-expanded="false" aria-controls="yon" onclick="this.setAttribute('aria-expanded',document.body.classList.toggle('yon-ochiq'))">Menyu</button>{% endif %}{% endblock %}
 {% block nav-global %}{% if yon_menyu %}{% include "market/_belgilar.html" %}<nav class="yon" id="yon" aria-label="Boshqaruv menyusi">
 <a class="yon-nom" href="{% url 'admin:index' %}">Chillak <span>boshqaruvi</span></a>
-{% for sarlavha, bandlar in yon_menyu %}<p>{{ sarlavha }}</p>{% for b in bandlar %}<a href="{{ b.manzil }}"{% if b.faol %} aria-current="page"{% endif %}><svg class="i"><use href="#i-{{ b.belgi }}"/></svg>{{ b.nom }}</a>{% endfor %}{% endfor %}
+{% for sarlavha, bandlar in yon_menyu %}{% if sarlavha %}<p>{{ sarlavha }}</p>{% endif %}{% for b in bandlar %}<a href="{{ b.manzil }}"{% if b.faol %} aria-current="page"{% endif %}><svg class="i"><use href="#i-{{ b.belgi }}"/></svg>{{ b.nom }}</a>{% endfor %}{% endfor %}
 <a class="yon-sayt" href="/" target="_blank" rel="noopener"><svg class="i"><use href="#i-globus"/></svg>Saytni ochish</a></nav>{% endif %}{% endblock %}

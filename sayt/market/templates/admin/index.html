@@ -3,6 +3,13 @@
 {% block nav-breadcrumbs %}{% endblock %}
 {% block content_title %}<div class="ust"><h1>Umumiy holat</h1><a class="qosh" href="{% url 'admin:market_oyin_add' %}">Yangi o‘yin</a></div>{% endblock %}
 {% block content %}
+<nav class="tezkor" aria-label="Tezkor amallar">
+<a href="{% url 'admin:market_oyin_changelist' %}"><svg class="i"><use href="#i-kataklar"/></svg><b>O‘yinlar</b><span>Ochish, yashirish, yangilash</span></a>
+<a href="{% url 'admin:bosh_sahifa' %}"><svg class="i"><use href="#i-tahrir"/></svg><b>Bosh sahifa</b><span>Banner va qatorlar tartibi</span></a>
+<a href="{% url 'admin:market_sozlama_change' 1 %}#elon"><svg class="i"><use href="#i-olov"/></svg><b>E’lon berish</b><span>Hamma sahifaning tepasida</span></a>
+<a href="{% url 'admin:market_sozlama_change' 1 %}#aloqa"><svg class="i"><use href="#i-sozlama"/></svg><b>Sozlamalar</b><span>Matnlar, havolalar, kirish</span></a></nav>
+{% if bot_yoq %}<p class="ogoh">Bot ulanmagan, odamlar hisobiga kira olmaydi. Serverda .env fayliga bot nomi va tokenni yozing.</p>{% endif %}
+{% if ishlar %}<details class="quti yetishmaydi"><summary>Nima yetishmaydi: {{ ishlar|length }} ta o‘yin</summary><ul class="ishlar">{% for o, nima in ishlar %}<li><a href="{% url 'admin:market_oyin_change' o.pk %}">{{ o.nom }}</a> <span>{{ nima|join:", " }}</span></li>{% endfor %}</ul></details>{% endif %}
 {% include "admin/_davr.html" with joriy=h.davr %}
 <dl class="sonlar">
   <div class="jonli"><dt>Hozir o‘ynayapti</dt><dd>{{ hozir|length }}</dd></div>
@@ -26,6 +33,5 @@
 <section class="quti"><h2>Eng faol o‘yinchilar <a href="{% url 'admin:reyting' %}?davr={{ h.davr }}">To‘liq reyting</a></h2>{% include "admin/_odamlar.html" with odamlar=eng_faol %}</section>
 <section class="quti"><h2>Hozir o‘ynayapti</h2>{% if hozir %}<ul class="ishlar">{% for v, ism in hozir %}<li><a href="{% url 'admin:oyinchi' v.kim %}">{{ ism }}</a> <span>{{ v.oyin.nom }}, {{ v.soniya|davomiylik }}</span></li>{% endfor %}</ul>{% else %}<p class="yoq">Hozir hech kim o‘ynamayapti.</p>{% endif %}</section>
 </div>{% endif %}
-{% if ishlar %}<section class="quti"><h2>Nima yetishmaydi</h2><ul class="ishlar">{% for o, nima in ishlar %}<li><a href="{% url 'admin:market_oyin_change' o.pk %}">{{ o.nom }}</a> <span>{{ nima|join:", " }}</span></li>{% endfor %}</ul></section>{% endif %}
 {% endblock %}
 {% block sidebar %}{% endblock %}

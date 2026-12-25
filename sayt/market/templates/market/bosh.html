@@ -1,21 +1,20 @@
-{% extends "market/asos.html" %}
+{% extends "market/asos.html" %}{% load chillak %}
 {% block asosiy %}
+<h1 class="yashirin">{{ sozlama.qidiruv_sarlavha }}</h1>
 <svg class="chiz bezak b1" aria-hidden="true"><use href="#futbolchi"/></svg>
-<section class="banner" aria-label="Tavsiya">
+{% if bannerlar or sozlama.doska_yoqilgan %}<section class="banner" aria-label="Tavsiya">
   <div class="slaydlar" tabindex="0">
-  {% for o in bannerlar %}<div class="slayd">{% if o.banner_rasm %}<img src="{{ o.banner_rasm }}" alt="">{% endif %}
-    <div class="soz">{% if forloop.first %}<h1>{{ o.nom }}</h1>{% else %}<h2>{{ o.nom }}</h2>{% endif %}<p>Bir daqiqada o‘yinga sho‘ng‘ing.</p>
+  {% for o in bannerlar %}<div class="slayd">{% if o.banner_rasm %}<img src="{{ o.banner_rasm }}" alt="{{ o.nom }} o‘yini">{% endif %}
+    <div class="soz"><h2>{{ o.nom }}</h2>{% firstof o.banner_matn sozlama.banner_matni as matn %}{% if matn %}<p>{{ matn }}</p>{% endif %}
     <div class="amal">{% if o.tayyor and o.brauzer_manzil %}<a class="tugma" href="{% url 'oyna' o.slug %}"><svg class="i"><use href="#i-oyna"/></svg>O‘ynash</a>{% else %}<a class="tugma" href="{{ o.get_absolute_url }}"><svg class="i"><use href="#i-oyna"/></svg>O‘yin haqida</a>{% endif %}<span class="tugma2">{% if o.tayyor %}<svg class="i"><use href="#i-sovga"/></svg>{{ o.get_tolov_display }}{% else %}Tez orada{% endif %}</span></div></div></div>
   {% endfor %}
-  <div class="slayd doska"><svg class="chiz" aria-hidden="true"><use href="#futbolchi"/></svg>
-    <div class="soz"><h2>Ro‘yxatsiz o‘ynang</h2><p>Bepul o‘yinlar uchun hisob ochish shart emas.</p>
-    <div class="amal"><a class="tugma" href="{% url 'oyinlar' %}?tur=bepul"><svg class="i"><use href="#i-sovga"/></svg>Bepul o‘yinlar</a></div></div></div>
+  {% if sozlama.doska_yoqilgan %}<div class="slayd doska"><svg class="chiz" aria-hidden="true"><use href="#futbolchi"/></svg>
+    <div class="soz"><h2>{{ sozlama.doska_sarlavha }}</h2>{% if sozlama.doska_matn %}<p>{{ sozlama.doska_matn }}</p>{% endif %}
+    <div class="amal"><a class="tugma" href="{{ sozlama.doska_havola }}"><svg class="i"><use href="#i-sovga"/></svg>{{ sozlama.doska_tugma }}</a></div></div></div>{% endif %}
   </div>
   <button class="surgich oldingi" type="button" aria-label="Oldingi"><svg class="i"><use href="#i-tirnoq"/></svg></button><button class="surgich keyingi" type="button" aria-label="Keyingi"><svg class="i"><use href="#i-tirnoq"/></svg></button><div class="nuqtalar" aria-hidden="true"></div>
-</section>
+</section>{% endif %}
 {% include "market/_bolimlar.html" %}
-{% if yangilar %}{% include "market/_qator.html" with sarlavha="Yangi o‘yinlar" belgi="i-yulduz" rang="tola sariqi" havola="?tur=yangi" royxat=yangilar %}{% endif %}
-{% if ommabop %}{% include "market/_qator.html" with sarlavha="Eng ko‘p o‘ynalgan" belgi="i-olov" havola="" royxat=ommabop %}{% endif %}
-{% if brauzerdagi %}{% include "market/_qator.html" with sarlavha="Brauzerda o‘ynaladi" belgi="i-globus" havola="?tur=brauzer" royxat=brauzerdagi %}{% endif %}
-{% if windowsdagi %}{% include "market/_qator.html" with sarlavha="Kompyuter uchun" belgi="i-monitor" havola="?tur=windows" royxat=windowsdagi %}{% endif %}
+{% for q, royxat in qatorlar %}{% if royxat %}{% include "market/_qator.html" %}{% endif %}{% endfor %}
+{% if sozlama.bosh_matn %}<section class="matn bosh-matn">{{ sozlama.bosh_matn|sahifa_matni }}</section>{% endif %}
 {% endblock %}

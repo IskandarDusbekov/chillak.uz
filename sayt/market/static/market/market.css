@@ -16,6 +16,7 @@ p{margin:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inheri
 .i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tola{fill:currentColor}.sariqi{color:var(--sariq)}.orqa{transform:scaleX(-1)}
 .chiz{fill:none;stroke:var(--matn);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.yashirin{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .otla{position:absolute;left:-999px}.otla:focus{left:8px;top:8px;z-index:20;background:var(--sariq);color:#171819;padding:12px}
 
 .tugma,.tugma2{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:15px;font:800 18px Nunito,system-ui,sans-serif;white-space:nowrap;transition:transform .15s,background .15s}
@@ -39,7 +40,7 @@ p{margin:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inheri
 .slayd img{position:absolute;right:0;top:0;width:66%;height:100%;object-fit:cover;object-position:50% 40%;-webkit-mask:linear-gradient(90deg,#0000,#000 26%);mask:linear-gradient(90deg,#0000,#000 26%)}
 .slayd .soz{position:relative;width:min(56%,560px);padding-left:clamp(28px,8vw,104px)}
 .slayd h1,.slayd h2{font-weight:900;font-size:clamp(34px,5.2vw,64px);line-height:.98;text-transform:uppercase;letter-spacing:-.01em;padding-bottom:16px;color:#ece9e2;background:var(--chiziq) 0 100%/min(100%,340px) 13px no-repeat;filter:url(#bor) drop-shadow(0 3px 0 #0009)}
-.slayd h1{transform:rotate(-1.5deg);transform-origin:0 100%}
+.slayd:first-child h2{transform:rotate(-1.5deg);transform-origin:0 100%}
 .slayd p{font-weight:600;font-size:clamp(16px,1.7vw,20px);margin:12px 0 18px;text-shadow:0 1px 6px #000a}
 .doska{background:var(--bg2) var(--tekstura)}.doska .chiz{position:absolute;right:9%;height:88%;width:32%;opacity:.85}
 .surgich{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,255,255,.65);background:rgba(23,24,25,.65);display:grid;place-items:center}.surgich:hover{background:#171819}.oldingi{left:14px}.oldingi svg{transform:scaleX(-1)}.keyingi{right:14px}
@@ -79,7 +80,7 @@ p{margin:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inheri
 .ikki{display:grid;grid-template-columns:1fr 1fr;gap:20px 48px;margin-top:40px;padding-top:32px;border-top:1px solid var(--chegara)}.ikki h2{margin-bottom:12px}.ikki p,.ikki li{color:#d6d2ca;max-width:62ch}.ikki ol,.ikki ul{margin:0;padding-left:22px}.ikki li{margin-bottom:8px}.ikki li::marker{color:var(--sariq);font-weight:600}
 .lenta{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory}.lenta img{height:min(320px,52vw);border-radius:14px;scroll-snap-align:start}
 .kabinet{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:32px;padding-top:24px}.kabinet>div{display:grid;gap:18px}.kabinet .chiz{width:100%;height:250px}
-.matn{max-width:680px}.matn h2{font-size:22px;margin:28px 0 6px}.matn p{color:#d6d2ca}
+.matn{max-width:680px}.bosh-matn{margin-top:44px;padding-top:8px;border-top:1px solid #2f3235}.matn h2{font-size:22px;margin:28px 0 6px}.matn p{color:#d6d2ca}
 
 .ism{max-width:130px;overflow:hidden;text-overflow:ellipsis}.odam{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
 .yoq{color:var(--xira)}.yoq a{color:var(--sariq);display:inline-block;padding:10px 0}
@@ -122,3 +123,13 @@ p{margin:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inheri
 .versiyalar ul{margin:8px 0 0;padding-left:22px}.versiyalar li{margin:5px 0;overflow-wrap:anywhere}.versiyalar summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#4ba8f5}
 .oyna-nom{min-width:0;text-align:center}.oyna-nom h1{margin:0}.oyna-nom small{display:block;font-size:13px;color:#a6a6a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oyna-nom small:empty{display:none}
 .saqlash-xabar{position:absolute;z-index:2;left:50%;top:12px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#222426;border:1px solid #4a4f53;box-shadow:0 8px 30px #0008}.saqlash-xabar[hidden]{display:none}.saqlash-xabar p{flex:1 1 260px;margin:0;font-size:16px;line-height:1.4}.saqlash-xabar button{min-height:44px;padding:0 16px;font-size:16px}
+/* Keng ekrandagi menyu va yo'l ko'rsatkichi. Telefonda pastki menyu bor */
+.yuqori{display:flex;gap:4px}.yuqori a{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 13px;border-radius:12px;font:700 17px Nunito,system-ui,sans-serif;color:#d0cdc6;white-space:nowrap}.yuqori a:hover{background:var(--bg3);color:var(--matn)}.yuqori [aria-current]{color:var(--sariq)}.yuqori .i{width:22px;height:22px}
+.tepa:has(.yuqori) .logo span{font-size:34px}.tepa:has(.yuqori) .logo svg{width:66px;height:58px}.tepa:has(.yuqori) .qidiruv{max-width:none;margin-inline:0}
+@media(max-width:1130px){.yuqori a:not(:first-child) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:760px){.yuqori{display:none}.tepa:has(.yuqori) .logo span{font-size:28px}.tepa:has(.yuqori) .logo svg{width:52px;height:46px}}
+@media(max-width:380px){.tepa:has(.yuqori) .logo svg{width:42px}.tepa:has(.yuqori) .logo span{font-size:25px}}
+.izma{display:flex;flex-wrap:wrap;align-items:center;color:var(--xira)}.izma a{display:inline-flex;align-items:center;min-height:44px}.izma a:hover{color:var(--sariq)}.izma a:last-child{color:var(--matn);font-weight:600}.izma a+a::before{content:"/";margin:0 10px;color:#6b6f74}
+.elon{background:var(--sariq);color:#171819;font-weight:600;text-align:center}.elon a,.elon span{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:8px 20px}.elon .i{width:20px;height:20px}.elon a:hover{background:#ffe05c}
+.matn ul{margin:8px 0;padding-left:22px;color:#d6d2ca}.matn li{margin-bottom:6px}.matn p+p{margin-top:12px}.matn a{color:var(--kok);text-decoration:underline}
+.ochirish.keyingi-och{margin-top:0}

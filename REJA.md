@@ -27,6 +27,8 @@ Chillak o'zimiz yasagan o'yinlar sayti. Odam kiradi, bir daqiqada o'yin topadi, 
 | O'yin | Kategoriya | Hozir qayerda | Saytga chiqish uchun nima kerak | Bosqich |
 |---|---|---|---|---|
 | Registon Minorasi | Tezkor | `oyinlar/registon-minorasi`, marketga ulangan | Haqiqiy telefonda sinov, o'yindan olingan muqova | 1 |
+| Ipak yo'li | Strategiya | `oyinlar/ipak-yoli`, marketga ulangan, internetsiz ishlaydi | Haqiqiy telefonda sinov | 1 |
+| Kitob ichidagi jang | Tezkor | `oyinlar/kitob-ichidagi-jang`, marketga ulangan, internetsiz ishlaydi | Haqiqiy telefonda sinov | 1 |
 | Mantiq Ustaxonasi | Boshqotirma | Claude artifact | Faylni olish, shriftni ichiga solish, telefonda sinov | 1 |
 | Fizika dunyosi | Tajriba | Claude artifact | Xuddi shu | 1 |
 | Ariq | Dam olish | `jonli dunyo/ariq` | Arzon telefonda sinov. Sifat sozlamasi kodda bor (Avto, Chiroyli, O'rtacha, Yengil) | 2 |
@@ -34,7 +36,7 @@ Chillak o'zimiz yasagan o'yinlar sayti. Odam kiradi, bir daqiqada o'yin topadi, 
 
 **Hal qilinmagan:** Parchalangan sir marketda "Tez orada" bo'lib turibdi. U hozircha tayyor o'yin emas, do'st chaqirish aksiyasining namunasi: umumiy mozaika uchun server kerak, natijalari hozir sun'iy.
 
-**Zaxira:** Ipak yo'li, Jonli orol, Havoda ushla. Ularga 6-bosqichgacha tegmaymiz.
+**Zaxira:** Jonli orol, Havoda ushla. Ularga 6-bosqichgacha tegmaymiz.
 
 **Shoshilinch:** `jonli dunyo` papkasida git yo'q. Disk buzilsa, Ariq va Temur kodi yo'qolishi mumkin. Birinchi ish shu.
 
@@ -85,17 +87,18 @@ Tezkor, Boshqotirma, Strategiya, Dam olish, Tajriba. Filtrlar: Brauzerda, Window
 
 ## 7. Telegram orqali kirish
 
-**Holati:** kodi tayyor, haqiqiy bot bilan hali sinalmagan. @BotFather'dan olingan nom va token `sayt/.env` ga yoziladi, `manage.py bot` ishga tushiriladi. Token bo'lmasa, kabinetda "Tez orada" turadi. O'yinchi hisoblari admin hisoblaridan butunlay alohida.
+**Holati:** ishlaydi, haqiqiy bot bilan sinalgan (raqamni yozish usuli hali faqat testlarda). Serverda token `/srv/chillak/.env` ga yoziladi. Token bo'lmasa, kabinetda "Tez orada" turadi. O'yinchi hisoblari admin hisoblaridan butunlay alohida.
 
-1. Odam "Telegram orqali kirish"ni bosadi, ekranda 2 xonali raqam chiqadi.
+1. Odam "Telegram orqali kirish"ni bosadi, ekranda 3 xonali raqam chiqadi.
 2. Havola botni ochadi, odam "Start" bosadi.
-3. Bot qurilma turini va vaqtni ko'rsatadi: "Chillak saytiga kirilmoqda. Buni siz boshladingizmi? Ekrandagi raqam qaysi?" Uchta raqam va "Bu men emas" tugmasi bor.
-4. To'g'ri raqam bosilsa, sayt ochiladi. Hisob bo'lmasa, yaratiladi.
+3. Bot qurilma turini aytadi, ogohlantiradi va raqamni **yozib yuborishni** so'raydi. Raqamning o'zini aytmaydi. "Bu men emas" tugmasi bor.
+4. To'g'ri raqam yozilsa, sayt ochiladi. Hisob bo'lmasa, yaratiladi.
+5. Kirgandan keyin botda va kabinetda "Hamma qurilmalardan chiqarish" tugmasi turadi.
 
 **Texnik talablar**
 - Token tasodifiy, bir martalik, 5 daqiqa yashaydi, bazada xeshi turadi.
 - Token kirishni boshlagan brauzerga bog'lanadi.
-- Noto'g'ri raqam yoki "Bu men emas" tokenni darrov bekor qiladi.
+- Urinish bitta: noto'g'ri raqam yoki "Bu men emas" tokenni darrov bekor qiladi.
 - Telefon raqami so'ralmaydi. Telegram ID, ism va username saqlanadi.
 - Mini App'da `initData` imzosi va muddati serverda tekshiriladi.
 
@@ -129,6 +132,9 @@ Buyurtma holatlari: yangi, chek yuborildi, tasdiqlandi, rad etildi, muddati o'td
 - **Bazada faqat kod xeshi turadi.** Shuning uchun kabinet to'liq kodni emas, oxirgi 4 belgisini ko'rsatadi. Kod yo'qolsa, yangisi beriladi va eskisi bekor bo'ladi.
 - Yopiq kalit faqat serverda, exe ichida faqat ochiq kalit.
 - Internetsiz ishlagani uchun ko'chirilgan litsenziya eski kompyuterda ham ochilaverishi mumkin. Buni qabul qilamiz: maqsad oddiy tarqatishni to'xtatish, mutlaq himoya emas.
+
+### Taklif: koddan ko'ra hisobga bog'lash (qaror kutilmoqda)
+Telegram orqali kirish tayyor, shuning uchun xarid hisobga yoziladi: exe ichida "Kirish" bosiladi, server xaridni ko'radi, imzolangan litsenziya beradi va pulik qism yuklanadi. Bitta hisobda 2 ta kompyuter. Kod yo'qolmaydi va birovga sotilmaydi. Hisobsiz sotib olish kerak bo'lib qolsagina yuqoridagi kod usuli qoladi.
 
 ### Narx (taxmin, sinab ko'riladi)
 Bitta o'yin 5 000 - 15 000 so'm. To'plam (30 000 - 40 000 so'm) kamida 3 ta pulik o'yin bo'lganda chiqadi.
@@ -242,11 +248,15 @@ Kirishsiz odam tasodifiy tashrif belgisi bilan sanaladi, shaxsiy ma'lumot olinma
 - [x] Registon Minorasini ulash
 - [ ] Mantiq Ustaxonasi va Fizika dunyosini ulash, haqiqiy skrinshotlar
 - [ ] Umumiy `chillak.js` va "Rekordimni yeng" (hozir rekord faqat o'yinning o'zida saqlanadi)
-- [ ] Aloqa, maxfiylik va foydalanish shartlari matni
+- [x] Panel qayta tuzildi: o'yin kartalari va bir bosishli holat, bosh sahifa qatorlari va banneri, e'lon, matnli sahifalar, sozlamalar. Token, parol, domen va o'yin kodi ataylab panelda emas
+- [ ] Maxfiylik va foydalanish shartlari: qoralamasi panelda (Matnli sahifalar), yurist ko'rgach ochiladi
 - [x] Statistika: kirganlar, boshlaganlar, o'ynash vaqti, ertasiga qaytganlar
 - [x] Panel: yon menyu, o'yinlar va o'yinchilar reytingi, hozir o'ynayotganlar, faollik va kirishlar tarixi, har bir odam va o'yin bo'yicha sahifa
 - [x] Versiyalar: yangilanish o'sha kartada chiqadi (1.0.1 xato, 1.1 yangi narsa, 2.0 katta yangilanish), alohida o'yin bo'lsagina "2-qism" kartasi ochiladi
 - [x] Natija hisobda saqlanadi: o'yinga `chillak.js` ulanadi (ZIP yuklanganda o'zi qo'shiladi), Ariq ulangan. O'yin `localStorage.setItem` ishlatishi shart
+- [x] SEO: har bir sahifaga alohida Google sarlavhasi, tavsifi va ulashish rasmi, sitemap.xml, robots.txt, paneldagi SEO sahifasi (`market/seo.py`)
+- [ ] Google Search Console va Yandex Webmaster: tasdiq kodini panelga qo'yish, sitemap yuborish
+- [x] Ipak yo'li va Kitob ichidagi jang ulandi, natijasi hisobda saqlanadi
 - [ ] Registon Minorasini ham hisobda saqlashga ulash
 - [x] Serverga bitta buyruq bilan chiqarish (`chiqar.py`), HTTPS domen tarqalgach o'zi yoqiladi; zaxira va ko'chirish skriptlari (`server/`), haqiqiy Linux'da hali sinalmagan
 - [x] Nginx `oyin.chillak.uz` da `Content-Security-Policy: frame-ancestors https://chillak.uz` beradi, begona sayt o'yinni o'z ichida ocholmasin
@@ -310,4 +320,5 @@ Kirishsiz odam tasodifiy tashrif belgisi bilan sanaladi, shaxsiy ma'lumot olinma
 | Telegram kirishi 1-bosqichdan 4-ga ko'chsinmi? | Ha, birinchi chiqishga kerak emas | 1-bosqichdan oldin |
 | Server qayerda? | Hozircha bor server (4 yadro, 4 GB), bir necha oydan keyin alohidasiga | Saytni chiqarishdan oldin |
 | Logotip uslubi? | Bo'r bilan yozilgan "Chillak" so'zi | 1-bosqichda |
+| Pulik qism kodga yoki hisobga bog'lansinmi? | Hisobga, 2 ta kompyuter | 5-bosqichdan oldin |
 | Birinchi pulik o'yin Temurmi? | Ha, eng katta va bo'linishi tayyor o'yin | 3-bosqichdan oldin |

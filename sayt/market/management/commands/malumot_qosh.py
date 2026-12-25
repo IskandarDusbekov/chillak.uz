@@ -13,7 +13,7 @@ from market.models import Kategoriya, Oyin
 
 
 class Command(BaseCommand):
-    help = "malumot_yig yig'gan fayldan serverda hali yo'q o'yinlarni qo'shadi. Bor o'yinga tegmaydi."
+    help = "malumot_yig yig'gan fayldan serverda hali yo'q o'yinlarni qo'shadi. Bor o'yinga tegmaydi, faqat fayli endi tayyor bo'lgan \"Tez orada\" kartani ochadi."
 
     def add_arguments(self, parser):
         parser.add_argument("fayl")
@@ -50,12 +50,26 @@ class Command(BaseCommand):
                 joy = settings.OYIN_PAPKA / y.slug
                 if (t / "oyinlar" / y.slug).is_dir() and not joy.exists():
                     shutil.copytree(t / "oyinlar" / y.slug, joy)
+            elif isinstance(y, Oyin) and (bor := self.ochiladigan(y, t)):
+                shutil.copytree(t / "oyinlar" / y.slug, settings.OYIN_PAPKA / y.slug)
+                # Paneldan yozilgan matn qoladi, faqat bo'sh joylar to'ldiriladi
+                for m in ("tavsif", "boshqaruv", "seo_sarlavha", "seo_tavsif", "kalit_sozlar"):
+                    setattr(bor, m, getattr(bor, m) or getattr(y, m))
+                bor.holat, bor.brauzerda, bor.bannerda = Oyin.Holat.TAYYOR, True, bor.bannerda or y.bannerda
+                bor.save()
+                oyinlar[y.pk] = bor
         for y in yozuvlar:  # versiya va skrinshotlar
             if not isinstance(y, (Kategoriya, Oyin)) and y.oyin_id in oyinlar:
                 y.pk, y.oyin = None, oyinlar[y.oyin_id]
                 y.save()
                 self.rasm(t, getattr(y, "rasm", None))
         return [y.nom for y in oyinlar.values()]
+
+    def ochiladigan(self, y, t):
+        """Serverda fayli yo'q "Tez orada" karta, arxivda esa o'sha o'yin tayyor holda kelgan."""
+        if y.holat != Oyin.Holat.TAYYOR or not (t / "oyinlar" / y.slug).is_dir() or (settings.OYIN_PAPKA / y.slug).exists():
+            return None
+        return Oyin.objects.filter(slug=y.slug, holat=Oyin.Holat.TEZ_ORADA, brauzer_havola="").first()
 
     def rasm(self, t, *rasmlar):
         for r in filter(None, rasmlar):

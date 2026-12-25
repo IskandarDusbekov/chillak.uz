@@ -10,7 +10,9 @@
 <section class="qator"><header><h2>Sevimlilar</h2>{% if sevganlar %}<a href="{% url 'sevimlilar' %}">Barchasi <svg class="i"><use href="#i-ong"/></svg></a>{% endif %}</header>
 {% if sevganlar %}<div class="kartalar">{% for o in sevganlar|slice:":4" %}{% include "market/_karta.html" %}{% endfor %}</div>
 {% else %}<p class="yoq">O‘yin rasmidagi yulduzchani bossangiz, shu yerda turadi.</p>{% endif %}</section>
-<details class="ochirish"><summary>Hisobni o‘chirish</summary><p>Ismingiz, Telegram ID va sevimlilaringiz o‘chiriladi. Buni qaytarib bo‘lmaydi.</p>
+<details class="ochirish"><summary>Hamma qurilmalardan chiqish</summary><p>Birov hisobingizga kirgan deb o‘ylasangiz yoki begona kompyuterda qoldirgan bo‘lsangiz, bosing. Keyin qaytadan kirasiz.</p>
+<form method="post" action="{% url 'hammadan_chiqish' %}">{% csrf_token %}<button class="tugma2">Hammasidan chiqish</button></form></details>
+<details class="ochirish keyingi-och"><summary>Hisobni o‘chirish</summary><p>Ismingiz, Telegram ID va sevimlilaringiz o‘chiriladi. Buni qaytarib bo‘lmaydi.</p>
 <form method="post" action="{% url 'hisob_ochirish' %}">{% csrf_token %}<button class="tugma2 xavfli">Butunlay o‘chirish</button></form></details>
 {% else %}
 <section class="kabinet"><div><h1>Kabinet</h1>{% if kirish_ochiq %}<p class="katta-matn">Telegram orqali kiring. Parol, SMS va telefon raqami kerak emas.</p>

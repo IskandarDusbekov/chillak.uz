@@ -3,7 +3,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
 
-from market import views
+from market import seo, views
 
 urlpatterns = [
     path("", views.bosh, name="bosh"),
@@ -21,9 +21,13 @@ urlpatterns = [
     path("men/kirish/holat/", views.kirish_holati, name="kirish_holati"),
     path("men/kirish/tugat/", views.kirish_tugat, name="kirish_tugat"),
     path("men/chiqish/", views.chiqish, name="chiqish"),
+    path("men/hammadan-chiqish/", views.hammadan_chiqish, name="hammadan_chiqish"),
     path("men/ochirish/", views.hisob_ochirish, name="hisob_ochirish"),
     path("men/sevimli/", views.sevimli, name="sevimli"),
-    path("yordam/", views.yordam, name="yordam"),
+    path("robots.txt", seo.robots, name="robots"),
+    path("sitemap.xml", seo.sitemap, name="sitemap"),
+    path("yordam/", views.sahifa, name="yordam"),
+    path("s/<slug:slug>/", views.sahifa, name="sahifa"),
     path(settings.ADMIN_MANZIL, admin.site.urls),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<script src="chillak.js" data-qurilmada="kitob-ichidagi-jang-mute"></script>
+<meta charset="utf-8">
+<title>Kitob ichidagi jang</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:'Lilita One';src:url(shrift/lilita-one.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:700;src:url(shrift/nunito-700.woff2) format('woff2')}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#17122b;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage{position:fixed;left:0;top:0;transform-origin:0 0;font-family:Nunito,system-ui,sans-serif;font-weight:700;color:#fff6df;overflow:hidden;--u:1px}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ov{position:absolute;inset:0;display:none;font-size:calc(var(--u)*27)}
+.ov.on{display:flex}
+h1,h2,button,.big{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:400}
+button{font-size:calc(var(--u)*38);line-height:1;color:#3a1d08;background:#ffc52e;border:0;border-radius:calc(var(--u)*22);padding:calc(var(--u)*24) calc(var(--u)*44);box-shadow:0 calc(var(--u)*9) 0 #b8650c,0 calc(var(--u)*18) calc(var(--u)*24) #0006;cursor:pointer;transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(calc(var(--u)*7));box-shadow:0 calc(var(--u)*2) 0 #b8650c}
+button:focus-visible{outline:calc(var(--u)*5) solid #fff}
+button.b{background:#4db7f0;color:#062a45;box-shadow:0 calc(var(--u)*9) 0 #1e6da3,0 calc(var(--u)*18) calc(var(--u)*24) #0006}
+button.b:active{box-shadow:0 calc(var(--u)*2) 0 #1e6da3}
+button.s{font-size:calc(var(--u)*28);padding:calc(var(--u)*20) calc(var(--u)*30)}
+#title{flex-direction:column;justify-content:center;align-items:flex-start;padding-left:max(calc(var(--u)*70),5%);gap:calc(var(--u)*24);pointer-events:none}
+#title>*{pointer-events:auto}
+#title h1{margin:0;font-size:calc(var(--u)*96);line-height:.92;text-shadow:0 calc(var(--u)*6) 0 #1b1030,0 calc(var(--u)*14) calc(var(--u)*30) #0009;pointer-events:none}
+#title p{margin:0;max-width:calc(var(--u)*500);line-height:1.35;pointer-events:none;text-shadow:0 2px 4px #000a}
+.row{display:flex;gap:calc(var(--u)*22);flex-wrap:wrap;align-items:center}
+.mid{flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--u)*24);background:#140d28c9;text-align:center}
+.mid h2{margin:0;font-size:calc(var(--u)*76);line-height:1;color:#ffd75a;text-shadow:0 calc(var(--u)*6) 0 #3a1d08}
+.mid p{margin:0;font-size:calc(var(--u)*30);line-height:1.4}
+#cards .row{flex-wrap:nowrap;align-items:stretch}
+.card{width:calc(var(--u)*290);padding:calc(var(--u)*22);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*12);background:#fff3d3;color:#3a2413;font-size:calc(var(--u)*34);box-shadow:0 calc(var(--u)*10) 0 #c79b57,0 calc(var(--u)*22) calc(var(--u)*30) #0007;animation:deal .5s cubic-bezier(.2,1.5,.4,1) backwards}
+.card:nth-child(2){animation-delay:.1s}.card:nth-child(3){animation-delay:.2s}
+.card canvas{width:calc(var(--u)*150);height:calc(var(--u)*150)}
+.card span{font:700 calc(var(--u)*25)/1.25 Nunito,system-ui,sans-serif}
+@keyframes deal{from{transform:translateY(calc(var(--u)*500)) rotate(20deg)}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:#17122b;font:400 calc(var(--u)*44) "Lilita One",sans-serif}
+</style></head><body>
+<div id="stage"><canvas id="c" aria-label="O‘yin maydoni"></canvas>
+<div class="ov" id="title"><h1>Kitob<br>ichidagi<br>jang</h1><p>Harflarni ot, siyoh to‘k, rasmlar ichiga sakra. Kitobni yovuz Muqovadan qutqar!</p>
+<div class="row"><button id="play">O‘ynash</button><button id="duel" class="b">Duel</button></div><p id="best"></p></div>
+<div class="ov mid" id="cards"><h2>Kuch tanla</h2><div class="row" id="cardrow"></div></div>
+<div class="ov mid" id="msg"><h2 id="mh"></h2><p id="mp"></p><div class="row"><button id="m1"></button><button id="m2" class="b">Bosh sahifa</button></div></div>
+<div class="ov mid" id="pause"><h2>Pauza</h2><div class="row"><button id="res">Davom etish</button><button id="snd" class="b">Ovoz: bor</button><button id="quit" class="b">Chiqish</button></div><p id="yord"></p></div>
+<div id="load">Kitob ochilmoqda…</div></div>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body></html>

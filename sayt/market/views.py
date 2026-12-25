@@ -11,9 +11,9 @@ from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.decorators.http import require_POST
 from django.views.static import serve
 
-from . import oyin_zip, statistika
-from .hisob import SEANS, kop_sorov
-from .models import Hisob, Kategoriya, KirishSorovi, Oyin, Saqlash, Voqea
+from . import oyin_zip, seo, statistika
+from .hisob import SEANS, kirgiz, kop_sorov
+from .models import BoshQator, Hisob, Kategoriya, KirishSorovi, Oyin, Sahifa, Saqlash, Sozlama, Voqea
 
 FILTRLAR = {
     "hammasi": ("Hammasi", lambda o: True),
@@ -42,12 +42,10 @@ def bosh(request):
         "market/bosh.html",
         {
             "faol": "bosh",
+            "seo": seo.bosh(request, hammasi),
             "bolimlar": bolimlar(),
             "bannerlar": [o for o in hammasi if o.bannerda],
-            "yangilar": sorted(hammasi, key=lambda o: o.qoshilgan, reverse=True)[:4],
-            "ommabop": sorted((o for o in hammasi if o.ochilgan), key=lambda o: -o.ochilgan)[:4],
-            "brauzerdagi": [o for o in hammasi if o.brauzerda][:8],
-            "windowsdagi": [o for o in hammasi if o.windowsda][:4],
+            "qatorlar": [(q, q.royxat(hammasi)) for q in BoshQator.objects.filter(korinadi=True).select_related("kategoriya")],
         },
     )
     return statistika.kuki_qoy(request, javob)
@@ -62,7 +60,7 @@ def royxat(request, asos, **qoshimcha):
     topilgan = [
         o
         for o in asos
-        if FILTRLAR[tur][1](o) and kalit in sodda(f"{o.nom} {o.qisqa} {o.kategoriya.nom}")
+        if FILTRLAR[tur][1](o) and kalit in sodda(f"{o.nom} {o.qisqa} {o.kategoriya.nom} {o.kalit_sozlar}")
     ]
     return render(
         request,
@@ -74,6 +72,8 @@ def royxat(request, asos, **qoshimcha):
             "filtrlar": [(k, v[0]) for k, v in FILTRLAR.items()],
             "oyinlar": topilgan,
             "bolimlar": bolimlar(),
+            # Qidiruv natijasi va bo'sh sahifa Google'ga kerak emas
+            "seo": seo.katalog(request, qoshimcha.get("k"), topilgan) if topilgan and not q and tur == "hammasi" else None,
             **qoshimcha,
         },
     )
@@ -95,7 +95,14 @@ def oyin(request, slug):
     boshqalar = list(Oyin.objects.korinadigan().exclude(pk=o.pk))
     boshqalar.sort(key=lambda b: b.kategoriya_id != o.kategoriya_id)
     statistika.yoz(request, Voqea.Tur.SAHIFA, o)
-    return statistika.kuki_qoy(request, render(request, "market/oyin.html", {"o": o, "boshqalar": boshqalar[:4], "versiyalar": o.versiyalar.all()}))
+    versiyalar = list(o.versiyalar.all())
+    malumot = {
+        "o": o,
+        "boshqalar": boshqalar[:4],
+        "versiyalar": versiyalar,
+        "seo": seo.oyin(request, o, versiyalar) if o.holat != Oyin.Holat.QORALAMA else None,
+    }
+    return statistika.kuki_qoy(request, render(request, "market/oyin.html", malumot))
 
 
 @never_cache
@@ -211,7 +218,7 @@ def kabinet(request):
 
 
 def kirish_ochiq():
-    return bool(settings.BOT_TOKEN and settings.BOT_NOMI)
+    return bool(settings.BOT_TOKEN and settings.BOT_NOMI and Sozlama.ol().kirish_yoqilgan)
 
 
 def mening_sorovim(request):
@@ -255,11 +262,9 @@ def kirish_tugat(request):
         holat=KirishSorovi.Holat.ISHLATILDI
     ):
         return redirect("kabinet")
-    request.session.cycle_key()
     request.session.pop("sorov", None)
-    request.session[SEANS] = sorov.hisob_id
+    kirgiz(request, sorov.hisob)
     Hisob.objects.filter(pk=sorov.hisob_id).update(kirgan=timezone.now())
-    request.hisob = sorov.hisob
     statistika.yoz(request, Voqea.Tur.KIRDI)
     try:
         sluglar = json.loads(request.POST.get("sevimlilar", ""))
@@ -276,6 +281,13 @@ def chiqish(request):
     request.session.pop(SEANS, None)
     request.session.cycle_key()
     return redirect("bosh")
+
+
+@require_POST
+def hammadan_chiqish(request):
+    if request.hisob:
+        request.hisob.hammadan_chiqar()
+    return chiqish(request)
 
 
 @require_POST
@@ -298,8 +310,10 @@ def sevimli(request):
     return HttpResponse(status=204)
 
 
-def yordam(request):
-    return render(request, "market/yordam.html")
+def sahifa(request, slug="yordam"):
+    asos = Sahifa.objects.all() if request.user.is_staff else Sahifa.objects.filter(korinadi=True)
+    s = get_object_or_404(asos, slug=slug)
+    return render(request, "market/sahifa.html", {"s": s, "seo": seo.sahifa(request, s) if s.korinadi else None})
 
 
 def topilmadi(request, exception):
