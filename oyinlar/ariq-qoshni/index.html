@@ -1,16 +1,15 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<script src="chillak.js" data-qurilmada="ariq-qm ariq-ql"></script>
+<script src="chillak.js" data-qurilmada="ariq-qm ariq-ql ariq-ism"></script>
 <meta charset="utf-8">
 <title>Ariq</title>
-<meta name="claude:search" content="Ariq is a 3D village garden game in Uzbek. Third-person, landscape. The player breaks neighbours' dams on a winding canal, rides the surge on an inner tube, chats and haggles with neighbours, plugs their inlet with a watermelon or a donkey, switches to a top view of the garden to draw ditches, lakes and walls with a finger and plant from a picture tray, waters fruit trees and sells harvest and pumped water. Four computer neighbours compete for the same water. A truck collects fruit, hired workers and robots pick it, power poles feed lamps and a juice factory. Cozy farming, water simulation, day and night with lanterns and fireflies.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Nunito;font-weight:500 900;src:url(shrift/nunito-700.woff2)}
 :root{--cream:#fff6e2;--ink:#24312f;--teal:#0f7f86;--deep:#0a5158;--apricot:#ffa02e;--red:#d8432b;color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#9fd3e6;color:var(--ink);font:600 16px/1.35 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd3e6;color:var(--ink);font:600 16px/1.35 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0;container-type:size}
@@ -28,11 +27,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #rank div.me{background:var(--cream);color:var(--ink)}
 #rank i{width:10px;height:10px;border-radius:3px}
 #rank b{font-variant-numeric:tabular-nums}
-.l2{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
+.l2{display:flex;gap:6px;align-items:center;margin-top:8px}.l2 #rank{margin-right:auto}.tgm{display:flex;gap:6px}
 #mute{width:44px;padding:0;display:grid;place-items:center}#mute.mu path+path{display:none}
 #goal{position:absolute;left:50%;top:112px;transform:translateX(-50%);width:max-content;max-width:min(88cqw,430px);background:var(--deep);color:#fff;border-radius:14px;padding:8px 16px;text-align:center;font-size:16px;line-height:1.25}
 #toast{position:absolute;left:50%;top:32%;transform:translateX(-50%);width:max-content;max-width:86cqw;text-align:center;font-weight:800;font-size:24px;line-height:1.1;color:#fff;text-shadow:0 2px 0 #0a3b40,0 0 12px #0a3b40aa;opacity:0;transition:opacity .25s}
 #toast.on{opacity:1}
+/* xabar: vazifa bilan bir joyda, o'yinni to'smaydi */
+#hud #toast{z-index:3;top:112px;font-size:17px;line-height:1.25;color:var(--ink);background:var(--cream);text-shadow:none;border-radius:14px;padding:8px 16px;max-width:min(88cqw,430px);box-shadow:0 3px 0 #c9b88f}
+.land #hud #toast{top:60px;left:47%}#hud.xabar #goal{opacity:0;pointer-events:none}
+#goal.yig{padding:0 14px;height:36px}#goal.yig span{display:none}#goal.yig::before{content:"Vazifa";font-weight:700}
 #act{position:absolute;right:20px;bottom:34px;width:108px;height:108px;border-radius:50%;background:var(--apricot);color:#3b2204;font-weight:800;font-size:19px;line-height:1;box-shadow:0 6px 0 #b8650a;touch-action:none}
 #act:active,#act.on{transform:translateY(5px);box-shadow:0 1px 0 #b8650a}
 #act.off{background:#fff6e288;box-shadow:none;color:#24312f99;font-size:15px}
@@ -77,7 +80,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .row button:disabled{background:#d8ccae;color:#6b6350}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.two .big{width:100%;padding:12px 8px}.alt{background:var(--teal);color:#fff!important;box-shadow:0 6px 0 var(--deep)}
 .qs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.qs button{min-height:44px;padding:0 14px;border-radius:12px;background:#e9dcbb;font-weight:700}.qs button[aria-pressed=true]{background:var(--teal);color:#fff}
-.who{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center}.who i{width:58px;height:58px;border-radius:50%;color:#fff;display:grid;place-items:center;font:800 30px/1 "Baloo 2",sans-serif}#sheet .who p{margin:0}
+.who{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center}.who i{width:58px;height:58px;border-radius:50%;color:#fff;display:grid;place-items:center;font:800 30px/1 Nunito,sans-serif}#sheet .who p{margin:0}
 .mb{display:block;height:9px;border-radius:5px;background:#e0d2ae;max-width:220px;overflow:hidden}.mb u{display:block;height:100%;background:var(--apricot)}
 #sheet .ln{background:#fff;border-radius:16px;padding:10px 14px;margin:10px 0;font-size:18px;line-height:1.25;font-weight:600}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.acts button{background:var(--teal);color:#fff;border-radius:14px;min-height:54px;padding:7px 12px;text-align:left;line-height:1.15}.acts span{display:block;font-weight:500;font-size:14px}.acts button:disabled{background:#d8ccae;color:#6b6350}.acts button:last-child{background:#e9dcbb;color:var(--ink)}
@@ -88,16 +91,36 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 @media (max-width:400px){.pill{padding:4px 7px;font-size:14px;gap:4px}.top{gap:4px}}
 #turn{font-size:16px!important;margin-top:6px!important}
 .land #hud{padding:10px 16px}
-.land #goal{z-index:2;top:60px;left:55%;max-width:36cqw;font-size:15px;padding:6px 14px}
+.land #goal{z-index:2;top:60px;left:47%;max-width:min(40cqw,430px);font-size:15px;padding:6px 14px}
 .land #tools{display:flex;right:214px;bottom:16px}
 .land #jump{bottom:16px}.land #act{bottom:20px}.land #act2{bottom:90px}
 .land #intro{padding:5cqh 20px 6cqh}.land #intro h1{font-size:min(38cqh,170px)}.land #intro p{max-width:560px}
 .land #sheet{align-items:center}.land #sheet>div{max-width:min(94cqw,900px);max-height:94cqh;border-radius:24px;padding:14px 18px}
 .land .rows{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}.land .res{margin:3px 0}
-.land #toast{max-width:56cqw;font-size:21px;top:36%;left:47%}
 @container (max-width:780px){.land .pill,.pill{padding:4px 8px;font-size:14px;gap:5px}.top{gap:4px}#goal{top:98px!important;left:47%!important;max-width:52cqw!important}#rank div{padding:0 5px}}
 @media (hover:hover) and (pointer:fine){#stick{display:none}}
 @media (prefers-reduced-motion:reduce){.pop{animation-duration:.6s}}
+#intro>div:last-child{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}#gap{width:44px;padding:0;display:grid;place-items:center}#gap.hide{display:none}
+#gaplar{position:absolute;right:16px;top:112px;z-index:4;width:300px;max-width:80cqw;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--deep);border-radius:16px;padding:8px;pointer-events:auto}#gaplar button{min-height:44px;border-radius:12px;background:var(--cream);font-weight:700;font-size:15px}
+#aloqa{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--red);color:#fff;border-radius:12px;padding:6px 14px;font-size:15px;z-index:3}
+.dm{display:grid;gap:4px;font-size:15px}.dm input{font:700 18px/1 Nunito,sans-serif;color:var(--ink);background:#fff;border:2px solid #e0d2ae;border-radius:12px;height:48px;padding:0 14px;width:100%;user-select:text;-webkit-user-select:text}.dm input:focus-visible{outline:3px solid var(--teal)}#dkod{letter-spacing:.18em;text-transform:uppercase}
+.dk{display:grid;grid-template-columns:1fr 1.4fr;gap:14px;align-items:end;margin-top:12px}.dk>div{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.dk .big{font-size:18px;padding:0 18px;height:48px;border-radius:14px;box-shadow:0 4px 0 #b8650a}.dk .alt{box-shadow:0 4px 0 var(--deep)}#dx{min-height:24px;margin:10px 0 0!important;color:var(--deep);font-weight:700}
+.kod{letter-spacing:.12em;background:#fff;border-radius:10px;padding:0 10px;user-select:text;-webkit-user-select:text}.dl{display:grid;gap:4px}.dl div{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:30px}.dl i{width:18px;height:18px;border-radius:6px}.dl span{font-weight:500;font-size:14px}
+/* yonlama telefon: bitta ixcham qator, o'rta qism bo'sh */
+@container (max-height:480px){
+ .land #hud{padding:6px 10px}.land .pill{height:34px;border-radius:12px}.land .l2{display:contents}.land .tgm{position:absolute;right:56px;top:6px}.land #rank{position:absolute;left:10px;top:46px;display:grid;gap:3px}.land #rank div{height:22px;font-size:12px}
+ .land .sq{height:40px;padding:0 11px;font-size:15px}.land #mute,.land #gap{width:40px;padding:0}
+ .land #view,.land #undo{right:10px;min-width:82px;top:52px}.land #undo{top:98px}
+ .land #hud #toast,.land #hud #goal{top:52px!important;left:50%!important;max-width:min(46cqw,360px)!important;font-size:14px;line-height:1.2;padding:6px 12px}.land #hud #goal.yig{padding:0 12px;height:32px}
+ .land #act{width:92px;height:92px;right:14px;bottom:16px;font-size:17px}.land #jump{right:114px;bottom:12px;width:60px;height:60px}.land #act2{right:112px;bottom:78px;width:70px;height:70px;font-size:14px}
+ .land #tools{right:184px;bottom:12px;gap:4px}.land #tools button{width:58px;height:52px;font-size:12px}
+ .land #flow{right:100px;top:52px;width:58px;padding:5px;font-size:12px}.land #ftr{height:70px}.land .top #flow,.land.top #flow,.top #flow{right:auto;left:74px;top:52px}
+ .land #gaplar{top:52px;right:60px}.land #aloqa{bottom:6px;font-size:13px}
+ .land #sheet h2{font-size:22px}.land #sheet .big{font-size:18px;padding:10px 8px}.land #sheet p{font-size:14px;margin-bottom:6px}.land .dk{margin-top:6px}.land #dx{margin-top:4px!important}.land #sheet .close{height:44px;margin-top:4px}
+ .land #intro .big{font-size:20px;padding:10px 26px}.land #intro p{font-size:16px;margin-top:8px}.land #new{margin-top:4px}
+}
+@container (max-width:520px){.l2{flex-wrap:wrap}.l2 #rank{width:100%}.tgm{margin-left:auto}#view{top:134px}#undo{top:184px}#hud #toast{top:140px;left:10px;transform:none;max-width:62cqw}#hud #goal{top:140px!important;left:10px!important;transform:none;max-width:62cqw!important}#gaplar{top:134px}}
+@container (max-width:520px){.dk{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -113,8 +136,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <span class="sp"></span>
     <button class="sq" id="mute" aria-label="Ovoz"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z" fill="#fff"/><path d="M15.500 9a4.500 4.500 0 010 6M18.500 6.500a8 8 0 010 11"/></svg></button>
   </div>
-  <div class="l2"><div id="rank"></div><button class="sq" id="shop">Do'kon</button></div>
-  <div id="goal"></div>
+  <div class="l2"><div id="rank"></div><span class="tgm"><button class="sq" id="gap" aria-label="Gapirish"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></button><button class="sq" id="dost2">Do'stlar</button><button class="sq" id="shop">Do'kon</button></span></div>
+  <div id="gaplar" class="hide"></div><div id="aloqa" class="hide" role="status">Aloqa uzildi, qayta ulanyapti</div>
+  <button id="goal"><span></span></button>
   <div id="toast" role="status"></div>
   <div id="edge" class="hide"><i></i></div>
   <div id="stick"><i></i></div>
@@ -134,13 +158,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </div>
 <div id="intro">
   <div><h1>Ariq</h1><p id="tag">Suv bitta, bog' beshta. To'g'onni buzing, suvni bog'ingizga olib keling.</p><p id="turn" class="hide">Telefonni yonlama ushlang</p></div>
-  <div><button class="big" id="play" disabled>Yuklanmoqda</button><button id="new" class="hide">Yangidan boshlash</button></div>
+  <div><button class="big" id="play" disabled>Yuklanmoqda</button><button class="big alt" id="dost" disabled>Do'stlar bilan</button><button id="new" class="hide">Yangidan boshlash</button></div>
 </div>
 <div id="sheet" class="hide"><div id="sh"></div></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="kutubxona/three.min.js"></script>
+<script src="dost-bosh.js"></script>
 <script src="world.js"></script>
 <script src="props.js"></script>
 <script src="game.js"></script>
+<script src="dost.js"></script>
 </body>
 </html>

@@ -33,6 +33,6 @@ urlpatterns = [
 
 if settings.DEBUG:
     # Faqat kompyuterda sinash uchun: serverda bu fayllarni Nginx alohida subdomendan beradi
-    urlpatterns += [path("oyin-fayl/<path:yol>", views.oyin_fayl)]
+    urlpatterns += [path("oyin-fayl/<path:yol>", views.oyin_fayl), path("xona/", views.xona_sinov)]
 
 handler404 = "market.views.topilmadi"

@@ -1,11 +1,11 @@
 {% load static %}<!DOCTYPE html>
 <html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>{{ o.nom }} | Chillak</title><meta name="theme-color" content="#171819"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Nunito:wght@800&display=swap"><link rel="stylesheet" href="{% static 'market/market.css' %}"></head>
 <body class="oyna">{% include "market/_belgilar.html" %}
-<header><a class="tugma2" href="{{ o.get_absolute_url }}"><svg class="i orqa"><use href="#i-ong"/></svg>Chiqish</a><div class="oyna-nom"><h1>{{ o.nom }}</h1><small id="saqlash-holati" role="status"></small></div><button class="tugma2" id="toliq" type="button"><svg class="i"><use href="#i-toliq"/></svg><span>To‘liq ekran</span></button></header>
+<header><a class="tugma2" href="{{ o.get_absolute_url }}"><svg class="i orqa"><use href="#i-ong"/></svg><span>Chiqish</span></a><div class="oyna-nom"><h1>{{ o.nom }}</h1><small id="saqlash-holati" role="status"></small></div><button class="tugma2" id="toliq" type="button"><svg class="i"><use href="#i-toliq"/></svg><span>To‘liq ekran</span></button></header>
 <div class="sahna">
-<iframe id="maydon" data-src="{{ o.brauzer_manzil }}" title="{{ o.nom }}" sandbox="allow-scripts allow-same-origin allow-pointer-lock" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+<iframe id="maydon" data-src="{{ o.brauzer_manzil }}" title="{{ o.nom }}" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-orientation-lock" allow="fullscreen; autoplay; gamepad; web-share; clipboard-write" allowfullscreen></iframe>
 <div class="saqlash-xabar" id="saqlash-xabar" role="status" hidden><p></p><button class="tugma" type="button"></button><button class="tugma2" type="button">Yopish</button></div>
-<div class="yuklanish" id="yuklanish" role="status">{% if o.muqova_rasm %}<img src="{{ o.muqova_rasm }}" alt="">{% endif %}<div><b>{{ o.nom }}</b><i class="chiziq"></i><p id="yuklanish-soz">O‘yin yuklanmoqda</p><a class="tugma2" id="yuklanish-qayta" href="" hidden>Qayta urinish</a></div></div>
+<div class="yuklanish" id="yuklanish" role="status">{% if o.muqova_rasm %}<img src="{{ o.muqova_rasm }}" alt="">{% endif %}<div><b>{{ o.nom }}</b><i class="chiziq"></i><p id="yuklanish-soz">O‘yin yuklanmoqda</p><a class="tugma2" id="yuklanish-qayta" href="" hidden>Qayta urinish</a><div class="ekran-tanlov" id="ekran-tanlov" hidden><button class="tugma" type="button"><svg class="i"><use href="#i-toliq"/></svg>To‘liq ekranda o‘ynash</button><button class="tugma2" type="button">Shu oynada o‘ynash</button></div></div></div>
 </div>
 {% if voqea %}<form id="vaqt" action="{% url 'vaqt' voqea.pk %}" hidden>{% csrf_token %}</form>{% endif %}
 {{ saqlash|json_script:"saqlash" }}<form id="saqlash-forma" action="{% url 'natija_saqlash' o.slug %}" hidden>{% csrf_token %}</form>

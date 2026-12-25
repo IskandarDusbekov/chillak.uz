@@ -34,8 +34,8 @@ sayt_tirikmi() {
 }
 
 xizmatlarni_yoq() {
-  systemctl enable --quiet chillak-sayt chillak-zaxira.timer
-  systemctl restart chillak-sayt
+  systemctl enable --quiet chillak-sayt chillak-xona chillak-zaxira.timer
+  systemctl restart chillak-sayt chillak-xona
   systemctl start chillak-zaxira.timer
   if [ -n "$(env_ol CHILLAK_BOT_TOKEN)" ]; then
     systemctl enable --quiet chillak-bot

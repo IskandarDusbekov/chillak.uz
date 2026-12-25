@@ -1,6 +1,6 @@
 // O'yin: boshqaruv, qo'shnilar, to'g'on, qazish, hosil, motor, ovoz.
 'use strict';
-const DAYLEN=300,NIGHT=110, NAMES=['Karim bobo','Sobir aka','Siz','Zulfiya opa','Botir'];
+const DAYLEN=300,NIGHT=110, NAMES=['Karim bobo','Sobir aka','Olim aka','Zulfiya opa','Botir'];NAMES[ME]='Siz';
 const UPG={
  yer:{n:"Yer qo'shish",d:["Bog'ingiz 14x12 katakka kengayadi","Bog'ingiz 17x17 katakka kengayadi","Butun yer sizniki bo'ladi: 17x27, haqiqiy katta bog'"],p:[90,240,520]},
  ketmon:{n:'Ketmon',d:["O'tkir ketmon: ikki barobar tez qaziydi va buzadi",'Usta ketmoni: bitta zarb kifoya'],p:[70,220]},
@@ -24,7 +24,11 @@ let VW=1,VH=1,ROT=false;const APP=$('app');
 function fit(){const w=window.innerWidth,h=window.innerHeight;ROT=h>w&&matchMedia('(pointer:coarse)').matches;VW=ROT?h:w;VH=ROT?w:h;APP.style.width=VW+'px';APP.style.height=VH+'px';APP.style.transform=ROT?`translateX(${w}px) rotate(90deg)`:'';APP.classList.toggle('land',VW>VH);$('turn').classList.toggle('hide',!ROT)}
 const ptX=e=>ROT?e.clientY:e.clientX,ptY=e=>ROT?window.innerWidth-e.clientX:e.clientY;
 const KEY='ariq-v2';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,trees:TREES[ME].map(t=>[t.c,t.r,t.kind,+t.grow.toFixed(2),+t.crop.toFixed(2),+t.moist.toFixed(2)]),dug:Array.from(DUG[ME],(v,i)=>v>.5?(POOL[ME][i]?2:1):0).join(''),dec:DEC.map(d=>[d.t,d.c,d.r]),dams:DAM.map(d=>+d.c.toFixed(2))}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,...dostSaqla(),trees:TREES[ME].map(t=>[t.c,t.r,t.kind,+t.grow.toFixed(2),+t.crop.toFixed(2),+t.moist.toFixed(2)]),dug:Array.from(DUG[ME],(v,i)=>v>.5?(POOL[ME][i]?2:1):0).join(''),dec:DEC.map(d=>[d.t,d.c,d.r]),dams:ESKI?ESKI.dams:DAM.map(d=>+d.c.toFixed(2))}))}catch(e){}}
+/* Do'stlar qishlog'ida bog' boshqa hovliga ko'chadi. Qo'shnilar bilan bog'liq narsalar va quvur joyi o'z qishlog'ida asl holicha qoladi */
+let ESKI=null;const lpKoch=(p,a,b)=>p.map(([x,z])=>[+(LP.x+(x-LP.x)*(b-LP.x)/(a-LP.x)).toFixed(2),z]),MFX=g=>JX[g]+3.6;
+function dostYukla(s){if(!DOST)return s;const b=s||{};ESKI={plug:b.plug||[0,0,0,0,0],mood:b.mood||[50,50,0,50,50],score:b.score||[0,0,0,0,0],dams:b.dams||[0,1,0,0,0],pipe:b.pipe??-1,t:b.t||0,ended:b.ended||0};if(!s)return s;s.plug=[0,0,0,0,0];s.mood=[60,60,60,60,60];s.score=[0,0,0,0,0];s.dams=[0,0,0,0,0];s.pipe=-1;s.t=0;s.ended=0;if(s.lp&&s.lp.st===2)s.lp={st:2,pts:lpKoch(s.lp.pts,MFX(2),MFX(ME))};else s.lp={st:0,pts:[]};return s}
+const dostSaqla=()=>ESKI?{...ESKI,lp:S.lp.st===2?{st:2,pts:lpKoch(S.lp.pts,MFX(ME),MFX(2))}:{st:0,pts:[]}}:{};
 function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 const pw=()=>[1,2,4][S.up.ketmon];
 
@@ -93,7 +97,12 @@ function music(dt){mT-=dt;if(mT<0&&AC){mT=RR(4,8);const n=3+Math.random()*4|0;le
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
 /* ---------- interfeys ---------- */
-let tT=0;function toast(t,s=2){const e=$('toast');e.textContent=t;e.classList.add('on');tT=s}
+/* Xabar va vazifa bitta joyda turadi: xabar chiqsa vazifa yashirinadi. Ustma-ust kelgan xabarlar navbat kutadi */
+let tT=0,tM=0;const tQ=[];
+function toast(t,s=2){if(tT>0&&U.T.value-tM<.9&&t!==$('toast').textContent){if(tQ.length<2)tQ.push([t,s]);return}const e=$('toast');e.textContent=t;$('hud').classList.add('xabar');e.classList.add('on');tT=s;tM=U.T.value}
+function toastOff(){const q=tQ.shift();if(q){tT=0;toast(...q);return}$('toast').classList.remove('on');$('hud').classList.remove('xabar')}
+/* Kichik ekranda vazifa 7 soniyadan keyin tugmachaga yig'iladi, bosilsa yana ochiladi */
+let gT=0;$('goal').onclick=()=>{gT=0;$('goal').classList.remove('yig')};
 const sv=new V3(),sv2=new V3();
 function toScr(x,y,z){sv.set(x,y,z).project(cam);return[(sv.x+1)/2*VW,(1-sv.y)/2*VH,sv.z<1]}
 function pop(t,x,y,z){const[a,b,v]=toScr(x,y,z);if(!v)return;const e=document.createElement('div');e.className='pop';e.textContent=t;e.style.left=clamp(a,40,VW-40)+'px';e.style.top=clamp(b,90,VH)+'px';$('hud').append(e);setTimeout(()=>e.remove(),1000)}
@@ -103,7 +112,7 @@ function hud(){const nt=S.t>=DAYLEN&&S.ended,l=Math.max(0,Math.ceil((nt?DAYLEN+N
  const r=[0,1,2,3,4].sort((a,b)=>S.score[b]-S.score[a]||a-b);$('rank').innerHTML=r.map(i=>`<div class="${i===ME?'me':''}" title="${NAMES[i]}"><i style="background:${GCOL[i]}"></i>${i===ME?'Siz ':''}<b>${S.score[i]}</b></div>`).join('')}
 
 /* ---------- o'yinchi ---------- */
-const P={x:-3.4,z:.6,y:0,vy:0,face:-Math.PI/2,sp:0,sw:-1,sit:false,ride:null,wash:0,inT:0};
+const P={x:GX[ME]-3.4,z:zc(GX[ME]-3.4)+.6-zc(-3.4),y:0,vy:0,face:-Math.PI/2,sp:0,sw:-1,sit:false,ride:null,wash:0,inT:0};
 P.o=person({shirt:0xf6f2e6,pants:0x2f5480,hat:0x18342f,belt:0xd8432b,basket:1});
 const tube=(()=>{const b=new Bld();b.add(new THREE.TorusGeometry(.62,.25,12,28),0x23272b,0,0,0,1,1,1,Math.PI/2);b.add(new THREE.TorusGeometry(.62,.256,12,4,.5),0xd8432b,0,0,0,1,1,1,Math.PI/2);b.add(new THREE.TorusGeometry(.62,.256,12,4,.5),0xf1c04b,0,0,0,1,1,1,Math.PI/2,0,2.2);b.add(CYL,0xc9a24a,.42,.1,0,.05,.2,.05);const m=b.mesh();m.visible=false;return m})();
 let yaw=.35,pitch=.36,lookT=0;const look={id:null};
@@ -221,7 +230,7 @@ let FAB=null;function fabMesh(G){const b=new Bld(),P=[0xf4e7cc,0xb5603f,0x5f4029
  b.add(CYL,0x3d4a4c,1.25,.45,-.55,1.5,.4,1.5);b.add(CYL,0xc98142,1.25,2.35,-.55,1.42,.14,1.42);b.add(SPH,0xd08e4c,1.25,2.42,-.55,1.36,.6,1.36);b.add(CYL,0xc98142,1.25,.72,-.55,1.42,.14,1.42);b.add(CYL,0x8a949a,1.25,2.85,-.55,.12,.5,.12);limbGeo(b,0xd9dde0,[[1.25,3.05,-.55],[.6,3.1,-.55],[.25,2.9,-.5],[.2,2.2,-.5]],.07,.07);
  b.add(BOX,0x4b5157,1.1,.62,.95,2.3,.12,.62);for(let k=0;k<3;k++)b.add(BOX,0x3d4a4c,.15+k*.95,.35,.95,.1,.5,.5);b.add(new THREE.CylinderGeometry(.6,.26,.62,4),0x2f7f93,-1.95,3.25,-.45,1,1,1,0,.785,0);b.add(BOX,0x1f2a2c,-1.95,3.55,-.45,.7,.03,.7);b.add(BOX,0x8a949a,-1.95,2.8,-.45,.34,.5,.34);for(let k=0;k<4;k++)b.add(CYL,0x2f343a,-.95+k*0,.3,1.05,.02,.02,.02);b.mesh(G);
  const tk=new THREE.Mesh(new THREE.CylinderGeometry(.66,.66,1.5,20),new THREE.MeshStandardMaterial({color:0xff9a1f,roughness:.15,transparent:true,opacity:.88,emissive:0xff7a10,emissiveIntensity:.25}));tk.position.set(1.25,1.53,-.55);tk.castShadow=true;G.add(tk);
- const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.48),new THREE.MeshLambertMaterial({map:canvasTex(256,64,q=>{q.fillStyle='#0f7f86';q.fillRect(0,0,256,64);q.strokeStyle='#fff6e2';q.lineWidth=5;q.strokeRect(5,5,246,54);q.fillStyle='#fff6e2';q.font='800 38px "Baloo 2",sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('SHARBAT',128,35)})}));sg.position.set(-1.05,2.28,.58);G.add(sg);
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.48),new THREE.MeshLambertMaterial({map:canvasTex(256,64,q=>{q.fillStyle='#0f7f86';q.fillRect(0,0,256,64);q.strokeStyle='#fff6e2';q.lineWidth=5;q.strokeRect(5,5,246,54);q.fillStyle='#fff6e2';q.font='800 38px Nunito,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('SHARBAT',128,35)})}));sg.position.set(-1.05,2.28,.58);G.add(sg);
  const gear=new Bld();gear.add(CYL,0xf1c04b,0,0,0,.62,.1,.62,Math.PI/2);for(let k=0;k<8;k++)gear.add(BOX,0xf1c04b,Math.cos(k*.785)*.34,Math.sin(k*.785)*.34,0,.14,.14,.1,0,0,k*.785);gear.add(CYL,0x4b5157,0,0,.02,.2,.14,.2,Math.PI/2);const gm=gear.mesh(G);gm.position.set(.3,1.75,.55);
  const bt=[0,1,2,3,4].map(k=>{const q=bottle(new Bld()).mesh(G);q.position.set(0,.68,.95);return q}),cr=[0,1,2,3,4,5].map(k=>{const q=new Bld();q.add(BOX,0xb48a5a,0,.16,0,.52,.32,.4);for(let j=0;j<6;j++)bottle(q,-.16+j%3*.16,.2,-.09+(j/3|0)*.18);const m=q.mesh(G);m.position.set(2.75+(k%2)*.58,.0+(k>>1)*.42,.75);m.visible=false;return m});
  FAB={G,tk,gm,bt,cr,x:G.position.x,z:G.position.z,p:0}}
@@ -245,7 +254,7 @@ const myLand=()=>{const[g,c,r]=cellAt(P.x,P.z);return g===ME&&P.z>5.2&&owned(ME,
 function findTarget(){if(topOn||P.cart)return null;if(P.sit)return{k:'up',t:'Turish'};if(P.ride)return null;let b=null,bd=9;const tr=(o,r,k,t,pr=0,t2)=>{const d=Math.hypot(P.x-o.x,P.z-o.z);if(d<r&&d-pr<bd){bd=d-pr;b={k,t,o,t2}}};
  for(const q of BOT)if(q.raid&&q.raid.g===ME&&q.st!=='flee'&&q.st!=='sleep')tr(q.p,5.5,'shoo','Haydash',4);
  for(const d of DAM){const me=d.g===ME;if(!me&&d.c<=0)continue;let dir=me?d.dir:-1;if(d.c<=0)dir=1;if(d.c>=1)dir=-1;const nm=q=>me?(q>0?(isIron(d)?'Tushirish':'Yopish'):isIron(d)?"Ko'tarish":'Ochish'):'Buzish';tr(d,3.9,isIron(d)?'gate':'dam',nm(dir),1.2,me&&d.c>0&&d.c<1?nm(-dir):null);if(b&&b.o===d)b.dir=dir}
- for(const q of BOT)if(!q.raid&&q.st!=='flee'&&q.st!=='sleep'&&q.st!=='bed'&&S.tut>=7)tr(q.p,2.7,'talk','Gaplashish',.9);
+ for(const q of BOT)if(q.odam||!q.raid&&q.st!=='flee'&&q.st!=='sleep'&&q.st!=='bed'&&S.tut>=7)tr(q.p,2.7,'talk','Gaplashish',.9);
  for(let g=0;g<NG;g++)if(g===ME?INB[g]:S.tut>=7)tr(INP[g],2.3,'inlet',INB[g]?'Tiqinni olish':'Suvini yopish',.7);
  if(b&&b.k==='dam'&&b.o.g!==ME&&S.tut>=7&&near(INP[b.o.g])<4.6){b.alt=INP[b.o.g];b.t2=INB[b.o.g]?'Tiqinni olish':'Suvini yopish'}
  if(S.up.quvur&&S.pipe>=0){const c=cells[S.pipe];tr({x:c.x,z:c.z,pipe:1},3.2,'pipe','Quvurni olish',.2)}
@@ -280,9 +289,9 @@ function swing(dt){
  if(P.sw>=1){P.sw=-1;if(holding&&target&&actHit&&target.k===actHit.k){if(target.k==='dam'){const d=target.o;if(d===actHit.o&&!(actHit.dir>0?d.c>=1:d.c<=0))P.sw=0;else holding=0}else if(target.k==='cell'&&tool!=='plant'){actHit=target;P.sw=0}}}}
 
 /* ---------- qo'shnilar ---------- */
-const LOOK=[{shirt:0xe8e2d0,pants:0x6b6255,hat:0x1f1f24,beard:0xf2f2ee,hair:0xe8e8e2},{shirt:0x3f77a8,pants:0x3b3b44,hat:0x14332c},null,{shirt:0xd64f8f,pants:0xb03a74,hat:0xffd257,fem:1},{shirt:0x46a05a,pants:0x57483a,hat:0x222222}];
-const BOT=[],GREED=[.5,1,0,.75,1];
-GX.forEach((g,i)=>{if(i===ME)return;const o=person(LOOK[i]);BOT.push({g:i,o,p:{x:g+rr(-6,2),z:rr(8,14)},face:0,st:'idle',path:[],cool:RR(6,14),sw:-1,spd:[2.9,3.3,0,3.3,3.9][i],say:null,sayT:0,wait:0,raid:null});const l=label(NAMES[i],GCOL[i],'#fff');l.position.y=2.35;o.add(l);BOT.at(-1).lb=l});
+const LOOK=[{shirt:0xe8e2d0,pants:0x6b6255,hat:0x1f1f24,beard:0xf2f2ee,hair:0xe8e8e2},{shirt:0x3f77a8,pants:0x3b3b44,hat:0x14332c},{shirt:0xc9853a,pants:0x3f4a5a,hat:0x2a1f1a,beard:0x3a2f28},{shirt:0xd64f8f,pants:0xb03a74,hat:0xffd257,fem:1},{shirt:0x46a05a,pants:0x57483a,hat:0x222222}];
+const BOT=[],GREED=[.5,1,.75,.75,1];
+GX.forEach((g,i)=>{if(i===ME)return;const o=person(LOOK[i]);BOT.push({g:i,o,p:{x:g+rr(-6,2),z:rr(8,14)},face:0,st:'idle',path:[],cool:RR(6,14),sw:-1,spd:[2.9,3.3,3.1,3.3,3.9][i],say:null,sayT:0,wait:0,raid:null});const l=label(NAMES[i],GCOL[i],'#fff');l.position.y=2.35;o.add(l);BOT.at(-1).lb=l});
 const SAY={go:'Suv kerak!',hoy:'Hoy, bolakay!',vuy:'Voy, ketdim!',rah:'Rahmat!',ha:'Suv keldi!',sot:'Suv sotasizmi?',tun:'Xayrli tun!'},bub={};for(const k in SAY)bub[k]=label(SAY[k],'#fffdf4','#24312f').material;
 const BW={};function say(b,k,t=2.6){if(!bub[k]){BW[k]=Math.max(256,k.length*18+56);bub[k]=label(k,'#fffdf4','#24312f',BW[k]).material}if(!b.say){b.say=new THREE.Sprite(bub[k]);b.say.position.y=3;b.say.renderOrder=6;b.o.add(b.say)}b.sw0=2.6*(BW[k]||256)/256;b.say.material=bub[k];b.say.visible=true;b.sayT=t;if(near(b.p)<16)snd.talk(b.g)}
 const home=b=>{const L=LEV[LVL[b.g]];return{x:GX[b.g]-12+RR(0,L[0]*CS-2.5),z:GZ+RR(1,L[1]*CS-1)}};
@@ -340,7 +349,7 @@ function inlet(g){if(INB[g]){const t=S.plug[g];if(g!==ME||true){setPlug(g,0);spl
  sh.dataset.lock='';sh.g=g;open(`<h2>${NAMES[g]}ning suv yo'li</h2><p>Nima tiqamiz? Yoningizda tursa, sizdan gumon qiladi.</p><div class="rows">`+Object.keys(PLT).map(k=>{const q=PLT[k];return`<div class="row"><b>${q.n}</b><span>${q.d}</span><button data-b="_p${k}" ${S.coins<q.p?'disabled':''}>${q.p?q.p+' tanga':'Tekin'}</button></div>`}).join('')+'</div>'+CL)}
 /* suhbat */
 const TK={0:{hi:["Assalomu alaykum, bolam. Suv bor joyda baraka bor.","Kel, o'tir. Shoshgan suv dengizga yetmaydi."],joke:"Yoshligimda ariq shunaqa katta ediki, baliqlar yo'l so'rardi!"},1:{hi:["Ko'rdingmi olmalarimni? Qo'ni-qo'shni hasadda!","Mening bog'im tumanda birinchi. O'zim aytdim."],joke:"Olmam shunaqa og'irki, daraxt o'rniga o'zimni suyab qo'yaman!"},3:{hi:["Voy, qo'shni! Eshitdingizmi, Botir yana ariqqa yiqilibdi!","Keling-keling, choy damlab qo'yganman!"],joke:"Tovug'im tuxum qo'ysa, butun mahallaga e'lon qiladi. Mendan o'rgangan!"},4:{hi:["Salom! Bir zo'r reja bor, lekin hozircha sir.","Aka, suvga kim birinchi sakraydi?"],joke:"Kecha to'g'on qurdim, ertalab o'zim ichida qolib ketibman!"}};
-let HG=null;
+let HG=null;TK[2]=TK[2]||TK[1];
 const friend=g=>{const m=S.mood[g];return m>75?"Qadrdon do'st":m>55?"Yaxshi qo'shni":m>35?'Oddiy tanish':m>18?'Sal xafa':'Qattiq arazlagan'};
 function chat(g,line,acts){sh.dataset.lock='';sh.g=g;open(`<div class="who"><i style="background:${GCOL[g]}">${NAMES[g][0]}</i><div><h2>${NAMES[g]}</h2><p>${friend(g)}</p><span class="mb"><u style="width:${S.mood[g]}%"></u></span></div></div><p class="ln">${line}</p><div class="acts">${acts.map(([k,t,d,off])=>`<button data-b="_${k}" ${off?'disabled':''}><b>${t}</b>${d?`<span>${d}</span>`:''}</button>`).join('')}</div>`);snd.talk(g)}
 function talkSheet(g,line){const n=need(g),up=g<ME,c=askCost(g);chat(g,line||(S.mood[g]<20?"Nima kerak sizga? Men xafaman.":n<.35?"Daraxtlarim quriyapti, qo'shni... bir qultum suv bo'lsa!":any(TK[g].hi)),[
@@ -367,6 +376,7 @@ function social(k){const g=sh.g,b=BOT.find(b=>b.g===g);
 const PIPE=(()=>{const G=new THREE.Group(),b=new Bld();limbGeo(b,0x2b3338,[[0,-.75,0],[0,-.1,.55],[0,.32,1.35],[0,.3,2],[0,-.12,2.5]],.12,.12);b.add(CYL,0x4a565c,0,-.75,0,.34,.16,.34);for(let k=0;k<16;k++)b.add(CONE,[0x5f8f2c,0x7aa83c][k%2],Math.sin(k*2.4)*.32,.42,1.6+Math.cos(k*2.4)*.4,.07,.5,.07,Math.cos(k)*.4,0,Math.sin(k)*.4);b.add(SPH,0xffc53a,.1,.66,1.7,.14,.09,.14);b.mesh(G);G.visible=false;scene.add(G);return G})();
 function setPipe(i){S.pipe=i;PIPE.visible=i>=0;if(i<0)return;const c=cells[i];PIPE.position.set(c.x,0,c.z);let nx=-c.tz,nz=c.tx;if(nz<0){nx=-nx;nz=-nz}PIPE.rotation.y=Math.atan2(nx,nz)}
 let chatT=9;const IDLE={0:["Suv tekin, mehnat qimmat","Belim og'riydi, ketmonim esa yosh","Yoshligimda ariq daryodek edi"],1:["Olmalarim gazetaga chiqsa kerak","To'g'onim Xitoy devoridan mustahkam!","Kim aytdi meni ziqna deb?"],3:["O'rikdan murabbo qilaman!","Voy, tovuq oshimni yeb qo'yibdi","Eshitdingizmi? Sobir yana maqtanyapti"],4:["Bir kun men ham motor olaman!","Suvga sakrasammikan?","Kim eng tez yuguradi? Men!"]};
+IDLE[2]=IDLE[2]||IDLE[1];
 function gossip(dt){donkeys(dt);S.bill+=dt*.012*NIGHTK*DEC.reduce((a,d)=>a+(d.t==='lamp'&&d.on?1:0),0);chatT-=dt;if(chatT<0){chatT=RR(9,18);const b=any(BOT);if(b.st==='idle'&&near(b.p)<26)say(b,any(IDLE[b.g]),3.4)}
  if(S.pipe>=0){const c=cells[S.pipe],a=Math.min(W[S.pipe]*2.2*DX*.12,1.15*dt);W[S.pipe]-=a/(2.2*DX);addAt(ME,GN+1,a);if(a>.2*dt&&Math.abs(c.x-P.x)<25&&Math.random()<dt*9)splash(c.x,wy(S.pipe),c.z,1,.7,.1);
   if(NIGHTK<.4)for(const b of BOT)if(b.st!=='sleep'&&b.p.z<4.4&&Math.hypot(b.p.x-c.x,b.p.z-c.z)<5&&Math.random()<dt*.35){setPipe(-1);say(b,any(["Bu qanaqa ilon?!","Iye, quvur! Kimniki?"]),3);mood(b.g,-10);toast(NAMES[b.g]+' yashirin quvurni topib oldi!',2.6);break}}}
@@ -395,7 +405,7 @@ function pathG(ax,az,bx,bz,wd){const cl=(x,z)=>{const[,c,r]=cellAt(x,z);return[c
  const op=[S0];while(op.length){let m=0;for(let i=1;i<op.length;i++)if(d[op[i]]<d[op[m]])m=i;const i=op[m];op[m]=op.at(-1);op.pop();if(v[i])continue;v[i]=1;if(i===E)break;const c=i%GN,r=i/GN|0;for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1]]){const C1=c+x,R1=r+y;if(!owned(ME,C1,R1))continue;const j=R1*GN+C1,k=cost.get(j)??(DUG[ME][j]>.5?(POOL[ME][j]?25:wd?9:4):2.4),n=d[i]+k;if(n<d[j]){d[j]=n;q[j]=i;op.push(j)}}}
  const P1=[];let i=E,g=0;while(i>=0&&g++<300&&d[i]<1e8){P1.push(i);i=q[i]}const O=[];for(let k=1;k<P1.length-1;k++)if(P1[k+1]-P1[k]!==P1[k]-P1[k-1])O.push([cellX(ME,P1[k]%GN),cellZ(P1[k]/GN|0)]);O.push([bx,bz]);return O}
 /* ---------- eshak arava ---------- */
-const ARV={p:{x:GX[ME]+3,z:9},cx:GX[ME]+3,cz:11.2,ca:Math.PI,cp:{x:0,z:0},face:Math.PI,path:[],st:'come',w:0,lazy:0,calm:50,ph:0,sayT:0,g:2,sp:0};
+const ARV={p:{x:GX[ME]+3,z:9},cx:GX[ME]+3,cz:11.2,ca:Math.PI,cp:{x:0,z:0},face:Math.PI,path:[],st:'come',w:0,lazy:0,calm:50,ph:0,sayT:0,g:ME,sp:0};
 const DNK=(()=>{const G=new THREE.Group(),b=new Bld(),c=0x9a938b,d=0xeee6da,h=0x3a332f;b.add(CAP,c,0,.95,0,.52,.6,.56,Math.PI/2);b.add(SPH,d,0,.78,0,.44,.42,.95);b.add(CAP,c,0,1.22,.58,.25,.34,.29,.7);b.add(BOX,h,0,1.42,.47,.05,.36,.42,.7);b.add(CAP,h,0,.85,-.62,.06,.3,.06,.25);b.add(BOX,0xb5302a,0,1.25,-.02,.6,.05,.62);b.add(BOX,0xf1c04b,0,1.275,-.02,.46,.03,.46);b.add(new THREE.TorusGeometry(.25,.055,6,16),0x7b4a26,0,1.13,.42,1,1.2,1,.35);for(let k=0;k<5;k++)b.add(SPH,k%2?0x2f7fd0:0xffc53a,Math.cos(k*.6+2)*.0+(k-2)*.09,.86+Math.abs(k-2)*.05,.6,.06,.06,.06);b.mesh(G,SKINM);
  G.L=[[-.16,.36],[.16,.36],[-.16,-.36],[.16,-.36]].map(([x,z])=>{const l=new THREE.Group();l.position.set(x,.78,z);G.add(l);const q=new Bld();q.add(CAP,c,0,-.18,0,.16,.24,.17);q.add(CAP,c,0,-.48,0,.11,.24,.11);q.add(CYL,h,0,-.72,.01,.13,.12,.15);q.mesh(l,SKINM);return l});
  const H=new THREE.Group();H.position.set(0,1.5,.78);G.add(H);const q=new Bld();q.add(CAP,c,0,-.06,.14,.24,.22,.26,1.1);q.add(SPH,d,0,-.17,.36,.24,.2,.24);for(const s of[-1,1]){q.add(CAP,c,s*.13,.32,-.02,.09,.28,.06,0,0,-s*.25);q.add(CAP,0xd9a79a,s*.13,.32,.012,.05,.22,.05,0,0,-s*.25);q.add(SPH,0xffffff,s*.12,.05,.16,.08,.09,.06);q.add(SPH,0x14100e,s*.135,.05,.185,.045,.055,.04);q.add(SPH,0x4a3f3a,s*.05,-.15,.47,.03,.03,.02);q.add(BOX,0xb5302a,s*.125,-.06,.2,.02,.05,.3)}q.add(OCT,0xff5a4a,.17,.24,.08,.12,.12,.12);q.mesh(H,SKINM);G.H=H;G.visible=false;scene.add(G);return G})();
@@ -523,7 +533,7 @@ function goal(dt){const D=DAM[1],M=DAM[ME];let t='',o=null,bad=false;
   else if(S.basket.length>=cap()){t="Savat to'ldi. Yo'ldagi qutiga soling, mashina qimmatroq oladi";o=BOXP}
   else if(need(ME)<.35&&W[M.cell-1]<.12&&!S.motorOn){o=[1,0].map(i=>DAM[i]).find(d=>d.c>.3);if(o)t=NAMES[o.g]+" suvni to'sib oldi"}
   else if(need(ME)<.35&&M.c<.3&&W[M.cell-1]>.15){t="Ariqda suv bor. To'g'onni yoping!";o=M}}
- const e=$('goal');if(e.textContent!==t)e.textContent=t;e.classList.toggle('hide',!t);
+ const e=$('goal');if(e.dataset.t!==t){e.dataset.t=t;e.firstElementChild.textContent=t;gT=0;e.classList.remove('yig')}e.classList.toggle('hide',!t);if(tT<=0)gT+=dt;if(gT>7&&VH<480&&!bad)e.classList.add('yig');
  mark.visible=!!o&&!P.sit;const E=$('edge');if(!o||P.sit){E.classList.add('hide');return}
  mark.position.set(o.x,(o.kind!==undefined?3.9:o.c!==undefined&&o.cell?2.6:2)+Math.sin(U.T.value*4)*.18,o.z);mark.rotation.y+=dt*2;
  const[a,b,v]=toScr(o.x,1,o.z),W2=VW,H2=VH,off=!v||a<20||a>W2-20||b<60||b>H2-20;E.classList.toggle('hide',!off);E.classList.toggle('bad',bad);
@@ -553,8 +563,8 @@ function applyUp(){setOut(!!S.up.chiqish);LSTA.visible=!!S.up.kquvur;setDam(DAM[
 function endDay(){mode='menu';sh.dataset.lock='1';const r=[0,1,2,3,4].sort((a,b)=>S.score[b]-S.score[a]||(a===ME?-1:1)),mx=Math.max(1,S.score[r[0]]),pl=r.indexOf(ME),bon=[100,60,40,20,10][pl];S.coins+=bon;if(!pl)S.wins++;S.ended=1;
  const bl=Math.ceil(S.bill);let tx='';if(bl){const py=Math.min(S.coins,bl);S.coins-=py;S.debt+=bl-py;S.bill=0;tx=py<bl?` Tok uchun ${bl} tanga keldi, ${bl-py} tanga yetmadi. Qarzni to'lamaguningizcha tok o'chiq.`:` Tok uchun ${bl} tanga to'landi.`;if(S.debt>0)S.motorOn=false;power()}
  if(S.up.ishchi){const w=S.up.ishchi*WAGE;if(S.coins>=w){S.coins-=w;tx+=` Ishchilarga ${w} tanga maosh berildi.`}else{S.up.ishchi=0;setTimeout(staff,3000);tx+=` Maoshga pul yetmadi, ishchilar ketib qoldi.`}}
- open(`<h2>${pl?pl+1+"-o'rindasiz":"Eng ko'p hosil sizda!"}</h2><p>${S.day}-kun tugadi. Mukofot: ${bon} tanga.${tx}</p>`+r.map((i,n)=>`<div class="res"><b>${n+1}</b><span>${NAMES[i]}</span><i style="background:${GCOL[i]};width:${Math.max(3,S.score[i]/mx*100)}%"></i><b>${S.score[i]}</b></div>`).join('')+`<div class="two"><button class="big" id="night">Tunni ko'rish</button><button class="big alt" id="next">Uxlash</button></div>`);[0,1,2].forEach(i=>snd.tone([523,659,784][i],.4,.14,'triangle',0,i*.14));save()}
-const botLv=()=>Math.min(2,(S.day-1)>>1);
+ open(`<h2>${pl?pl+1+"-o'rindasiz":"Eng ko'p hosil sizda!"}</h2><p>${S.day}-kun tugadi. Mukofot: ${bon} tanga.${tx}</p>`+r.map((i,n)=>`<div class="res"><b>${n+1}</b><span>${NAMES[i]}</span><i style="background:${GCOL[i]};width:${Math.max(3,S.score[i]/mx*100)}%"></i><b>${S.score[i]}</b></div>`).join('')+`<div class="two"><button class="big" id="night">Tunni ko'rish</button>${DOST?'':'<button class="big alt" id="next">Uxlash</button>'}</div>`);[0,1,2].forEach(i=>snd.tone([523,659,784][i],.4,.14,'triangle',0,i*.14));save()}
+const botLv=()=>DOST?1:Math.min(2,(S.day-1)>>1);
 function nextDay(){const o=botLv();if(mode==='menu')S.score=[0,0,0,0,0];S.day++;S.t=0;S.ended=0;for(const b of BOT)if(b.st==='sleep'||b.st==='bed'){b.st='idle';b.wait=RR(0,3);b.path=[];const h=home(b);if(b.o.visible===false||b.in){b.p.x=GX[b.g];b.p.z=3.6;b.in=false}route(b,h.x,true,h.z)}if(botLv()!==o)for(const b of BOT){botGarden(b.g,botLv());fence(b.g);repaint(b.g)}raidCd=30;sh.dataset.lock='';close();{const q=BOT.filter(b=>S.mood[b.g]>72);if(q.length){const b=any(q);S.coins+=15;setTimeout(()=>{toast(NAMES[b.g]+" eshigingizga issiq somsa qo'yib ketibdi, +15",3.4);hud()},2600)}}toast(S.day+'-kun boshlandi');save()}
 $('shop').onclick=()=>{if(mode==='play')shopSheet()};
 $('mute').onclick=()=>{muted=!muted;if(AC)mst.gain.value=muted?0:.85;$('mute').classList.toggle('mu',muted);$('mute').setAttribute('aria-pressed',muted)};
@@ -672,10 +682,10 @@ function waterFx(dt){let best=0;for(const d of DAM){if(d.bump>0){d.bump=Math.max
  const g=cellAt(P.x,P.z)[0];for(let i=0;i<GN*GR;i++)if(DUG[g][i]>.6&&GW[g][i]>.03&&GW[g][i]<.22&&Math.random()<dt*5)splash(cellX(g,i%GN),-.3,cellZ(i/GN|0),2,.8,.08);
  if(P.z<9){const i=mi(P.x),d=mainD(P.x,P.z);best=clamp(1-(d-1)/9)*clamp(W[i]*1.8)*clamp(.3+VEL[i]*.16)}for(let i=0;i<GN*GR;i++)if(GW[g][i]>.1){const d=Math.abs(cellX(g,i%GN)-P.x)+Math.abs(cellZ(i/GN|0)-P.z);if(d<6){const s=clamp((Math.abs(GXF[g][i])+Math.abs(GZF[g][i]))*.5);best=Math.max(best,(1-d/6)*(.18+.35*s))}}
  if(AC){wG.gain.value=lerp(wG.gain.value,best*.3,Math.min(1,dt*4));dropT-=dt*(.25+best*1.6);if(dropT<0&&best>.03){dropT=RR(.05,.2);snd.drop(RR(.008,.028)*(.35+best))}}}
-function step(dt){S.t+=S.tut<4?dt*.25:dt;acc+=dt;while(acc>=1/60){simWater(1/60);acc-=1/60}
+function step(dt){S.t+=S.tut<4&&!DOST?dt*.25:dt;acc+=dt;while(acc>=1/60){simWater(1/60);acc-=1/60}
  movePlayer(dt);target=findTarget();swing(dt);bots(dt);gossip(dt);dogStep(dt);hens(dt);machines(dt);trees(dt);ducks();harvest(dt);sell(dt);toBox(dt);waterNet(dt);fabStep(dt);arava(dt);if(roadD)drawRoads();truck(dt);helpers(dt);
  Qin=2.7*(1+.38*Math.sin(S.t*.035+S.day*2));pondFull=clamp(pondFull-dt*.004);if(pondFull>.05){addAt(4,GN+1,.9*dt);addAt(3,GN+1,.35*dt)}
- const D=DAM[ME];if(D.c<=0&&S.tut>=7&&W[D.cell]>.2&&need(3)<.45&&truce<=0&&need(ME)>.6){truce=60;say(BOT.find(b=>b.g===3),'rah');toast("Qo'shnilar rahmat aytdi");coin(15,P)}
+ const D=DAM[ME];if(D.c<=0&&S.tut>=7&&W[D.cell]>.2&&need(3)<.45&&truce<=0&&need(ME)>.6){truce=60;say(BOT.find(b=>b.g===3&&!b.odam)||BOT.find(b=>!b.odam)||BOT[0],'rah');toast("Qo'shnilar rahmat aytdi");coin(15,P)}
  saveT+=dt;if(saveT>5){saveT=0;save()}if(S.t>=DAYLEN&&!S.ended&&!P.ride)endDay();if(S.ended&&mode==='play'&&S.t>=DAYLEN+NIGHT)nextDay();birdT-=dt;if(birdT<0){if(NIGHTK>.5){birdT=RR(.5,1.3);snd.cricket();if(Math.random()<.12)snd.frog()}else{birdT=RR(2,7);snd.bird()}}music(dt)}
 let AL='',FL='';
 function ui(dt){const t=target?target.t:P.ride?'Oqyapsiz':'Yuring',b=$('act'),t2=target&&target.t2||'';if(t+t2!==AL){AL=t+t2;b.textContent=t;b.classList.toggle('off',!target);$('act2').textContent=t2;$('act2').classList.toggle('hide',!t2)}b.classList.toggle('on',P.sw>=0);$('tools').classList.toggle('hide',topOn||!myLand()||P.sit||P.cart);grid.visible=topOn&&brush!=='hand';$('undo').classList.toggle('hide',!(topOn||myLand()));{const nr=!P.ride&&!P.sit&&near(DAM[ME])<4.2,sf=topOn||nr;$('flow').classList.toggle('hide',!sf);const q=Math.round(DAM[ME].c*100)+'';if(q!==FL){FL=q;$('fv').textContent=q+'%';$('ff').style.height=q+'%'}}$('jump').textContent=P.ride||P.cart?'Tushish':'Sakrash';
@@ -685,7 +695,7 @@ function frame(rdt){const dt=rdt*timeScale;if(slow>0){slow-=rdt;if(slow<=0)timeS
  if(mode==='play'){step(dt);waterFx(dt)}else if(mode==='intro'){acc+=dt;while(acc>=1/60){simWater(1/60);acc-=1/60}bots(0);dogStep(dt);hens(dt);machines(0)}
  simX=Fx();if(mode!=='menu')wetTick(dt);
  drawWater(U.T.value,mode==='intro'?-42:Fx());drawLeaves(mode==='menu'?0:dt);ambient(mode==='menu'?0:dt);if(mode!=='menu'){parts(dt);drawChunks(dt);drawFly(dt)}camera(rdt);light();topOn?U.ctr.value.set(TC0.x,TC0.z):U.ctr.value.set(ctgt.x-Math.sin(yaw)*(mode==='intro'?0:12),ctgt.z-(mode==='intro'?2:Math.cos(yaw)*12));
- if(mode==='play'){goal(dt);ui(dt)}hudT-=rdt;if(hudT<0){hudT=.25;hud()}if(tT>0){tT-=rdt;if(tT<=0)$('toast').classList.remove('on')}}
+ if(mode==='play'){goal(dt);ui(dt)}hudT-=rdt;if(hudT<0){hudT=.25;hud()}if(tT>0){tT-=rdt;if(tT<=0)toastOff()}}
 let pr=1,fc=0,ft=0,ql=0,QM=0;const PR0=Math.min(devicePixelRatio||1,1.6),QN=['Avto','Chiroyli','O\'rtacha','Yengil'];
 function size(){fit();renderer.setPixelRatio(pr);renderer.setSize(VW,VH,false);cam.aspect=VW/VH;cam.updateProjectionMatrix();U.res.value.set(renderer.domElement.width,renderer.domElement.height);FX.size(renderer.domElement.width,renderer.domElement.height);pts.material.uniforms.H.value=VH*pr*1.15;if(joy.id===null)resetStick()}
 addEventListener('resize',size);
@@ -733,9 +743,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='pl
 function garden0(s){TREES[ME].length=0;DUG[ME].fill(0);POOL[ME].fill(0);[...DEC].forEach(delDec);UN.length=0;FAB=null;TNK=null;P.cart=0;GW[ME].fill(0);for(let r=0;r<2;r++)DUG[ME][r*GN+1]=1;
  if(s){for(let i=0;i<GN*GR;i++)if(s.dug[i]>'0'){DUG[ME][i]=1;POOL[ME][i]=s.dug[i]==='2'?1:0}for(const q of s.dec||[])addDec(...q);for(const q of s.trees)mkTree(ME,q[0],q[1],q[2],{grow:q[3],crop:q[4],moist:q[5]})}
  else for(const[c,r,k]of[[3,1,0],[5,1,0],[3,3,1],[5,3,0]])mkTree(ME,c,r,k,{grow:1,crop:.55,moist:0,hp:.42})}
-function fresh(paint){Object.assign(S,{coins:40,day:1,t:0,score:[0,0,0,0,0],basket:[],tut:0,motorOn:false,ended:0,wins:0,bill:0,debt:0,mood:[50,50,0,50,50],pipe:-1,fin:[],jn:0,jv:0,cj:[0,0],box:{f:[],n:0,v:0},lp:{st:0,pts:[]},tank:0,valve:2,cart:{f:[],n:0,v:0}});setOut(false);drawLake();for(let g=0;g<NG;g++)setPlug(g,0);setPipe(-1);for(const k in S.up)S.up[k]=0;W.fill(0);LVL.fill(0);garden0();for(const b of BOT)botGarden(b.g,0);DAM.forEach(d=>{d.c=d.g===1?1:0;d.dir=1;setDam(d)});if(paint)for(let g=0;g<NG;g++){fence(g);repaint(g)}warm()}
+function fresh(paint){Object.assign(S,{coins:40,day:1,t:0,score:[0,0,0,0,0],basket:[],tut:0,motorOn:false,ended:0,wins:0,bill:0,debt:0,mood:[50,50,0,50,50],pipe:-1,fin:[],jn:0,jv:0,cj:[0,0],box:{f:[],n:0,v:0},lp:{st:0,pts:[]},tank:0,valve:2,cart:{f:[],n:0,v:0}});setOut(false);drawLake();for(let g=0;g<NG;g++)setPlug(g,0);setPipe(-1);for(const k in S.up)S.up[k]=0;W.fill(0);LVL.fill(0);garden0();if(DOST){S.tut=1;S.t=0}for(const b of BOT)botGarden(b.g,0);DAM.forEach(d=>{d.c=d.g===1?1:0;d.dir=1;setDam(d)});if(paint)for(let g=0;g<NG;g++){fence(g);repaint(g)}warm()}
 function warm(){for(let i=0;i<60*50;i++)simWater(1/60)}
-const old=load(KEY),v1=old?null:load('ariq-v1'),has=old&&old.dug&&old.tut>=4;
+const old=dostYukla(load(KEY)),v1=old?null:load('ariq-v1'),has=old&&old.dug&&old.tut>=4;
 if(has){for(const k in S)if(k in old&&k!=='up')S[k]=old[k];if(old.seen)S.seen=1;for(const k in S.up)S.up[k]=old.up[k]||0;S.motorOn=false;if(old.ended){S.day++;S.t=0;S.score=[0,0,0,0,0];S.ended=0}S.plug.forEach((t,g)=>setPlug(g,t));setPipe(S.pipe);LVL[ME]=S.up.yer;garden0(old);for(const b of BOT)botGarden(b.g,botLv());DAM.forEach((d,i)=>{d.c=old.dams[i];setDam(d)});warm();$('new').classList.remove('hide');$('tag').textContent=S.day+"-kun. Bog'ingiz sizni kutyapti."}
 else{fresh();if(v1&&v1.coins>40)S.coins=Math.min(600,v1.coins)}
 buildTerrain();for(let g=0;g<NG;g++)fence(g);

@@ -31,8 +31,9 @@ Chillak o'zimiz yasagan o'yinlar sayti. Odam kiradi, bir daqiqada o'yin topadi, 
 | Kitob ichidagi jang | Tezkor | `oyinlar/kitob-ichidagi-jang`, marketga ulangan, internetsiz ishlaydi | Haqiqiy telefonda sinov | 1 |
 | Jonli orol | Dam olish | `oyinlar/jonli-orol`, marketga ulangan. Windows: `dasturlar/yasash.py`, ZIP 146 MB | Haqiqiy telefonda sinov, exe imzosi | 1 |
 | Mantiq Ustaxonasi | Boshqotirma | Claude artifact | Faylni olish, shriftni ichiga solish, telefonda sinov | 1 |
-| Fizika dunyosi | Tajriba | Claude artifact | Xuddi shu | 1 |
-| Ariq | Dam olish | `jonli dunyo/ariq` | Arzon telefonda sinov. Sifat sozlamasi kodda bor (Avto, Chiroyli, O'rtacha, Yengil) | 2 |
+| Fizika dunyosi | Tajriba | `oyinlar/fizika-dunyosi`, saytga ulangan (planck.js, MIT) | Haqiqiy telefonda sinov | 1 |
+| Jonli orol 2 | Dam olish | `oyinlar/jonli-orol-2` (`jonli dunyo/qishloq` dan), saytga ulangan. Orol IndexedDB'da, hisobga ko'chmaydi | Haqiqiy telefonda sinov | 1 |
+| Ariq | Tezkor | `oyinlar/ariq-qoshni`, 1.1: 5 kishigacha onlayn (`dost.js`, server tomoni `market/xona.py`) | Arzon telefonda va 5 kishi bilan sinov. Sifat sozlamasi kodda bor (Avto, Chiroyli, O'rtacha, Yengil) | 2 |
 | Amir Temur yurishlari | Strategiya | `jonli dunyo/temur` | O'rnatuvchi, bepul va pulik qismga ajratish, shriftni ichiga solish | 3, 5 |
 
 **Hal qilinmagan:** Parchalangan sir marketda "Tez orada" bo'lib turibdi. U hozircha tayyor o'yin emas, do'st chaqirish aksiyasining namunasi: umumiy mozaika uchun server kerak, natijalari hozir sun'iy.
@@ -248,7 +249,8 @@ Kirishsiz odam tasodifiy tashrif belgisi bilan sanaladi, shaxsiy ma'lumot olinma
 - [x] Admin panel: o'yinni ZIP bilan yuklash, rasmlar, holat, statistika, foydalanuvchilar
 - [x] Qidiruv, filtr, sevimlilar, o'yin oynasi
 - [x] Registon Minorasini ulash
-- [ ] Mantiq Ustaxonasi va Fizika dunyosini ulash, haqiqiy skrinshotlar
+- [x] Fizika dunyosini ulash
+- [ ] Mantiq Ustaxonasini ulash, haqiqiy skrinshotlar
 - [ ] Umumiy `chillak.js` va "Rekordimni yeng" (hozir rekord faqat o'yinning o'zida saqlanadi)
 - [x] Panel qayta tuzildi: o'yin kartalari va bir bosishli holat, bosh sahifa qatorlari va banneri, e'lon, matnli sahifalar, sozlamalar. Token, parol, domen va o'yin kodi ataylab panelda emas
 - [ ] Maxfiylik va foydalanish shartlari: qoralamasi panelda (Matnli sahifalar), yurist ko'rgach ochiladi

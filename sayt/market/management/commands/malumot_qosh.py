@@ -9,11 +9,11 @@ from django.core import serializers
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from market.models import Kategoriya, Oyin
+from market.models import Kategoriya, Oyin, Versiya
 
 
 class Command(BaseCommand):
-    help = "malumot_yig yig'gan fayldan serverda hali yo'q o'yinlarni qo'shadi. Bor o'yinga tegmaydi, faqat fayli endi tayyor bo'lgan \"Tez orada\" kartani ochadi."
+    help = "malumot_yig yig'gan fayldan serverda hali yo'q o'yinlarni qo'shadi. Fayli endi tayyor bo'lgan \"Tez orada\" kartani ochadi, yangiroq versiyasi kelgan o'yinning faylini almashtiradi. Boshqa o'yinga tegmaydi."
 
     def add_arguments(self, parser):
         parser.add_argument("fayl")
@@ -35,9 +35,11 @@ class Command(BaseCommand):
                     windows[y.slug], y.windows_havola = y.windows_havola, ""
             with transaction.atomic():
                 yangi = self.qosh(yozuvlar, kelgan, t)
+                yangilandi = self.yangila(yozuvlar, t)
                 yoqildi = self.windows(windows, kelgan)
         eslab.write_text(json.dumps(sorted(kelgan | yoqildi | {y.slug for y in yozuvlar if isinstance(y, Oyin)})))
         self.stdout.write("Yangi o'yinlar: " + (", ".join(yangi) or "yo'q"))
+        self.stdout.write("Yangilangan o'yinlar: " + (", ".join(yangilandi) or "yo'q"))
 
     def qosh(self, yozuvlar, kelgan, t):
         bolimlar, oyinlar = {}, {}
@@ -72,6 +74,33 @@ class Command(BaseCommand):
                 y.save()
                 self.rasm(t, getattr(y, "rasm", None))
         return [y.nom for y in oyinlar.values()]
+
+    def yangila(self, yozuvlar, t):
+        """Versiyasi serverdagidan yangi bo'lsa, o'yin faylini almashtiradi. Paneldan yangiroq versiya qo'yilgan bo'lsa, u qoladi."""
+        sluglar = {y.pk: y.slug for y in yozuvlar if isinstance(y, Oyin)}
+        eng = {}
+        for y in yozuvlar:
+            if isinstance(y, Versiya) and (slug := sluglar.get(y.oyin_id)):
+                if slug not in eng or Versiya.kalit(y.raqam) > Versiya.kalit(eng[slug].raqam):
+                    eng[slug] = y
+        nomlar = []
+        for slug, v in eng.items():
+            joy, manba = settings.OYIN_PAPKA / slug, t / "oyinlar" / slug
+            o = Oyin.objects.filter(slug=slug).first()
+            if not o or not joy.is_dir() or not manba.is_dir():
+                continue
+            if any(Versiya.kalit(r) >= Versiya.kalit(v.raqam) for r in o.versiyalar.values_list("raqam", flat=True)):
+                continue
+            yangi, eski = joy.with_name(f".{slug}.yangi"), Path(settings.ESKI_OYINLAR) / slug
+            shutil.rmtree(yangi, ignore_errors=True)
+            shutil.copytree(manba, yangi)
+            eski.parent.mkdir(parents=True, exist_ok=True)
+            shutil.rmtree(eski, ignore_errors=True)
+            shutil.move(joy, eski)
+            yangi.rename(joy)
+            Versiya.objects.create(oyin=o, raqam=v.raqam, yangiliklar=v.yangiliklar)
+            nomlar.append(f"{o.nom} {v.raqam}")
+        return nomlar
 
     def ochiladigan(self, y, t):
         """Serverda fayli yo'q "Tez orada" karta, arxivda esa o'sha o'yin tayyor holda kelgan."""

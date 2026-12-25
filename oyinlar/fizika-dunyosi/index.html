@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Fizika dunyosi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<script src="chillak.js" data-qurilmada="fizika-auto3"></script>
+<style>
+@font-face{font-family:Manrope;font-weight:200 800;src:url(shrift/manrope-latin-wght-normal.woff2)}
+:root{color-scheme:dark;--ink:#e6eaed;--pan:rgba(28,32,37,.96);--line:#3b434b;--hot:#ee7a4f;--soft:#262b30;--dim:#a3aeb7}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#101215;color:var(--ink);font:500 15px/1.35 Manrope,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;min-width:44px;border-radius:8px;padding:0 10px}
+button:focus-visible,input:focus-visible{outline:2px solid #8fc1ff;outline-offset:1px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:12px}
+.on{background:#e6eaed!important;color:#14171a!important}
+[hidden]{display:none!important}
+#top{position:fixed;top:8px;left:8px;right:8px;max-width:640px;margin:auto;padding:3px}
+.tr{display:flex;align-items:center;gap:2px}.tr+.tr{border-top:1px solid var(--line);margin-top:3px;padding-top:3px}
+#top label{flex:1;display:flex;align-items:center;gap:4px;padding:0 2px}
+#top output{width:44px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+#bF,#bP{padding:0 9px;font-size:14px;min-height:40px}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;width:100%;height:44px;background:none;margin:0;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#4a525a}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#4a525a}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:#e6eaed;border:0}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#e6eaed;border:0}
+#seg{flex:1;display:flex;background:#15181c;border-radius:9px;padding:2px}#seg button{flex:1;min-height:40px;padding:0 6px;border-radius:7px}
+#zone{position:fixed;top:116px;right:8px;display:flex;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:10px}
+#zone b{font-weight:500;min-width:92px;text-align:center;line-height:1.1;font-size:14px}#zone button{min-width:40px;padding:0;min-height:40px}
+#side{position:fixed;left:8px;top:116px;max-height:calc(100% - 270px);overflow-y:auto;scrollbar-width:none;touch-action:pan-y;display:grid;padding:2px;width:74px}
+#side button{padding:4px 0 3px;min-height:45px;font-size:13px;line-height:1.15}#side span{display:block;margin-top:1px}
+#bot{position:fixed;left:8px;right:8px;bottom:8px;max-width:900px;margin:auto;display:grid;gap:6px;pointer-events:none}
+#bot>*{pointer-events:auto}
+#drive{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;pointer-events:none!important}
+#drive div{display:flex;gap:8px;pointer-events:auto}
+#drive button{width:62px;height:62px;border-radius:50%;background:var(--pan);border:1px solid #566069;touch-action:none}
+#drive button:active,#drive .hold{background:#e6eaed;color:#14171a}
+#acts{flex-wrap:wrap;justify-content:flex-end}
+#drive .act{width:auto;height:52px;border-radius:26px;padding:0 18px;background:var(--hot);color:#17100d;border:0;font-weight:600}
+#ins{padding:4px 6px 8px}
+#ins header{display:flex;align-items:center}
+#ins header b{flex:1;padding-left:6px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ins header button{padding:0;width:42px;min-width:34px;flex:0 1 42px}
+#stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 6px 6px}
+#stat div{font-size:13px;color:var(--dim);white-space:nowrap}
+#stat b{display:block;font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+#dim{padding:4px 4px 0;gap:10px!important;border-top:1px solid var(--line)}
+.st{flex:none}.st>span{font-size:13px;color:var(--dim);padding-left:2px;white-space:nowrap}
+.st>div{display:flex;background:var(--soft);border-radius:8px;margin-top:3px}.st button{font-size:21px;padding:0;touch-action:none}
+.st input{width:58px;border:0;background:none;color:var(--ink);font:600 16px Manrope,sans-serif;text-align:center;-moz-appearance:textfield;appearance:textfield;user-select:text;-webkit-user-select:text}
+.st input::-webkit-inner-spin-button{display:none}
+#fx{padding:6px;border-top:1px solid var(--line);font:500 14px/1.4 ui-monospace,Consolas,monospace;max-height:24vh;overflow-y:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#fx span{display:block;font:500 13px Manrope,sans-serif;color:var(--dim);margin-top:4px}
+#more{max-height:34vh;overflow-y:auto;padding:8px 6px 0;touch-action:pan-y}
+#im{padding-bottom:5px}#ud{display:grid;gap:6px}#drive #ud button{height:46px;width:52px;border-radius:23px}#drive>div{align-items:flex-end}#drive>div:first-child{flex:none}#hint span{padding-right:12px}
+body.fly #im,body.fly #dim,body.fly #more{display:none!important}
+#gr{width:100%;height:84px;display:block;background:#15181b;border-radius:8px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chips button{background:var(--soft);padding:0 13px}
+.key{display:flex;gap:14px;font-size:13px;margin-top:4px}.key i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+#dock{padding:4px}
+.row{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+.row::-webkit-scrollbar{display:none}
+#tray button{flex:none;width:82px;height:80px;border:1px solid #363e46;padding:3px 2px;background:var(--soft);font-size:13px;line-height:1.05;display:grid;grid-template-rows:46px 1fr;justify-items:center;align-items:center;touch-action:pan-x}
+#tray canvas{width:56px;height:44px;pointer-events:none}#tray svg{width:32px;height:32px;color:#c3ccd3}#tray .on svg{color:#14171a}
+#cats{margin-top:4px}#cats button{flex:none;padding:0 13px}
+#mats button,#im button{flex:none;display:flex;align-items:center;gap:7px;padding:0 11px;min-height:40px}#mats i,#im i{width:16px;height:16px;border-radius:4px;border:1px solid #737d86}
+#hint{min-height:44px}#mats,#opts{margin-bottom:4px}#opts button{flex:none;min-height:40px;padding:0 12px;background:var(--soft)}
+#hint{position:fixed;top:164px;left:88px;right:8px;width:fit-content;margin:auto;line-height:1.2;background:#e6eaed;color:#14171a;border-radius:10px;padding:2px 2px 2px 14px;display:flex;align-items:center;gap:4px;font-size:14px}
+#menu{position:fixed;inset:0;background:rgba(5,6,8,.66);display:grid;place-items:center;padding:12px;z-index:5}
+#menu>div{width:min(540px,100%);max-height:100%;overflow-y:auto;padding:14px 16px;touch-action:pan-y;background:#16191d}
+#menu h1{font-size:22px;font-weight:600;margin:0;flex:1}
+#menu h2{font-size:14px;font-weight:500;color:var(--dim);margin:8px 0 2px}
+#menu header{display:flex;align-items:center}
+#sheet{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;background:#1c2025}
+#sheet header{display:flex;align-items:center;gap:6px;padding:6px 8px}#sheet header>div{flex:1;line-height:1.2}#sheet header b{display:block;font-weight:600}#sinf{font-size:13px;color:var(--dim)}
+#sgo{background:var(--hot);color:#17100d;font-weight:600;padding:0 16px}
+#scv{flex:1;width:100%;min-height:0;touch-action:none;background:#fdfdfb;display:block}
+#sheet footer{padding:6px 8px 8px;display:grid;gap:5px}#smt button,#sop button{flex:none;min-height:40px;display:flex;align-items:center;gap:7px;padding:0 12px;background:var(--soft)}#smt i{width:16px;height:16px;border-radius:4px;border:1px solid #737d86}
+#stl button{flex:none;width:80px;padding:6px 2px;font-size:13px;line-height:1.15;background:var(--soft)}#stl span{display:block;margin-top:3px}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#101215;color:#e6eaed;font-size:22px;z-index:9}
+@media(min-width:820px){#ins{justify-self:end;width:440px}#drive{padding:0 80px}}
+@media(max-height:560px){#top{display:flex;align-items:center;max-width:none;top:4px;left:4px;right:4px;padding:1px 3px}.tr{flex:1}.tr+.tr{border-top:0;margin:0;padding:0 0 0 6px}#seg button{min-height:36px}
+#zone{top:56px;right:4px}#zone b{min-width:76px;font-size:13px}#side{top:56px;left:4px;display:flex;width:auto;max-width:calc(100% - 184px);max-height:none;overflow-x:auto;touch-action:pan-x}#side span{display:none}#side button{flex:none;min-height:40px;width:44px}
+#bot{bottom:4px;left:4px;right:4px;max-width:none}#dock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 6px}#mats,#opts{margin:0}#cats{margin:0;grid-column:1;grid-row:1}#mats,#opts{grid-column:2;grid-row:1}#tray{grid-column:1/3;grid-row:2}#cats button,#mats button{min-height:40px}
+#hint{left:8px;top:106px}#tray button{height:58px;grid-template-rows:32px 1fr}#tray canvas{height:30px;width:40px}#more{max-height:28vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Fizika dunyosi maydoni"></canvas>
+<div id="top" class="pan">
+  <div class="tr"><button id="bMenu" aria-label="Menyu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div id="seg"><button id="eR">Xona</button><button id="eO">Tashqari</button><button id="eT">Tepadan</button></div><button id="bUndo" aria-label="Ortga qaytarish"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 010 7h-2"/></svg></button></div>
+  <div class="tr"><button id="bPlay" aria-label="To‘xtatish yoki davom ettirish"></button><button id="bStep" aria-label="Bir qadam"><svg viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM18 6v12"/></svg></button><label><input id="spd" type="range" min="-1.7" max="0.7" step="0.01" value="0" aria-label="Vaqt tezligi"><output id="spdO">1×</output></label><button id="bF">Formula</button><button id="bP">Chizma</button></div>
+</div>
+<div id="zone"><button id="zP" aria-label="Oldingi joy"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="zN"></b><button id="zX" aria-label="Keyingi joy"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div id="side" class="pan"></div>
+<div id="bot">
+  <div id="drive" hidden><div><button id="dL" aria-label="Chapga"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="dR" aria-label="O‘ngga"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="ud" hidden><button id="dU" aria-label="Yuqoriga"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button id="dD" aria-label="Pastga"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></span></div><div id="acts"></div></div>
+  <div id="hint" hidden><span></span><button id="hX" aria-label="Bekor qilish"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="ins" class="pan" hidden><header><b id="iN"></b><span id="iB" style="display:flex"></span></header><div id="stat"></div><div id="fx" hidden></div><div id="im" class="row" hidden></div><div id="dim" class="row"></div><div id="more" hidden></div></div>
+  <div id="dock" class="pan"><div id="mats" class="row" hidden></div><div id="opts" class="row" hidden></div><div id="tray" class="row"></div><div id="cats" class="row"></div></div>
+</div>
+<div id="menu" hidden><div class="pan" id="mBody"></div></div>
+<div id="sheet" hidden><header><button id="sx" aria-label="Yopish"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div><b>Oq varaq</b><span id="sinf"></span></div><button id="sun" aria-label="Ortga qaytarish"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 010 7h-2"/></svg></button><button id="sgo">Dunyoga qo‘yish</button></header><canvas id="scv" aria-label="Chizish varag‘i"></canvas><footer><div id="smt" class="row"></div><div id="sop" class="row"></div><div id="stl" class="row"></div></footer></div>
+<div id="load">Fizika dunyosi</div>
+<script src="kutubxona/planck.min.js"></script>
+<script src="sim.js"></script>
+<script src="draw.js"></script>
+<script src="look.js"></script>
+<script src="fluid.js"></script>
+<script src="sheet.js"></script>
+<script src="snd.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

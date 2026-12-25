@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><title>Jonli orol 2</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="chillak.js" data-qurilmada="jonli-orol-2-ovoz"></script>
+<script>
+// 3D ochilmasa, "Orol uyg'onyapti" yozuvi abadiy turib qolmasin
+window.xato=()=>{const l=document.getElementById('ld');if(l&&!window.orolTayyor)l.innerHTML='<div class="xt">Orol ochilmadi<p>Qurilma yoki brauzer 3D ni ko‘rsata olmadi. Brauzerni yangilang yoki boshqa qurilmada oching.</p><button class="big" onclick="location.reload()">Qayta urinish</button></div>'};
+addEventListener('error',xato,true);addEventListener('unhandledrejection',xato);
+</script>
+<style>
+@font-face{font-family:Amiri;font-weight:700;src:url(shrift/amiri-latin-700-normal.woff2)}
+@font-face{font-family:Manrope;font-weight:200 800;src:url(shrift/manrope-latin-wght-normal.woff2)}
+:root{color-scheme:dark;--ink:#f6efdf;--dim:#c9c3ae;--glass:rgba(16,24,21,.74);--line:rgba(236,226,196,.18);--acc:#f2c879;--ser:Amiri,Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0d1412;color:var(--ink);font:500 15px/1.35 Manrope,system-ui,sans-serif;user-select:none}
+button,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+svg{width:24px;height:24px;display:block}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}.hide{display:none!important}
+#hud,#over{position:fixed;inset:0;pointer-events:none}#over{overflow:hidden}
+#hud button,#hud input,.hd,#selp{pointer-events:auto}
+.pn{background:var(--glass);border-radius:12px;pointer-events:auto}
+#top{position:absolute;left:16px;top:16px;display:flex;align-items:center;padding:9px 6px}
+#stage{font:700 20px/1.1 var(--ser);padding:0 14px 2px;color:var(--acc)}
+.st{padding:0 14px;border-left:1px solid var(--line);color:var(--dim);white-space:nowrap}.st b{color:var(--ink);font-variant-numeric:tabular-nums;margin-left:5px}
+#tr{position:absolute;right:16px;top:16px;display:flex;align-items:center;gap:4px;padding:5px 8px}
+#tr button{padding:7px;border-radius:8px}#tr button:hover{background:rgba(255,255,255,.1)}#tr button:disabled{opacity:.35;cursor:default}#tr button[aria-pressed=true]{color:var(--acc)}
+#sea{display:flex;gap:1px;border-left:1px solid var(--line);border-right:1px solid var(--line);padding:0 4px;margin:0 3px}#clk{font-variant-numeric:tabular-nums;font-weight:700;padding:0 6px;min-width:52px}#time{width:130px}
+input[type=range]{accent-color:var(--acc);height:24px;cursor:pointer}
+#bot{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 14px}
+#hint{font-size:14px;color:var(--ink);text-shadow:0 1px 4px #000,0 0 10px #000}
+#tray{display:flex;gap:4px;padding:6px;max-width:100%;overflow-x:auto;scrollbar-width:thin}
+#tray button{flex:none;width:100px;border-radius:9px;padding:4px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;line-height:1.2}
+#tray i{width:92px;height:62px;display:grid;place-items:center;background:center/contain no-repeat}#tray i svg{width:34px;height:34px}
+#tray button:hover{background:rgba(255,255,255,.09)}#tray button[aria-pressed=true]{background:var(--acc);color:#1c2620}
+#cats{display:flex;gap:2px;padding:5px;max-width:100%;overflow-x:auto}
+#cats button{flex:none;min-width:76px;padding:7px 8px 6px;border-radius:9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:var(--dim)}
+#cats button:hover{background:rgba(255,255,255,.09)}#cats button[aria-pressed=true]{color:var(--acc);background:rgba(242,200,121,.14)}
+#brush{position:absolute;left:16px;bottom:230px;padding:12px 14px;width:178px;display:grid;gap:4px}#brush label{display:grid;font-size:14px;color:var(--dim)}#brush input{width:100%}
+#toast{position:absolute;top:84px;left:50%;transform:translate(-50%,-12px);opacity:0;transition:.25s;padding:10px 20px;font:700 18px/1.3 var(--ser);text-align:center;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
+.hd{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#1c2620;display:grid;place-items:center;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:grab}.hd svg{width:21px;height:21px;stroke-width:2.6}.hd:hover{background:#ffe0a0}.hd:active{cursor:grabbing}
+#selp{position:absolute;left:0;top:0;padding:12px;width:216px;display:grid;gap:8px}#selp b{font:700 18px/1.2 var(--ser)}#selp small{font-size:13px;color:var(--dim)}
+.chips,.acts{display:flex;flex-wrap:wrap;gap:4px}.chips:empty{display:none}.chips button{padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.1);font-size:14px}.chips button[aria-pressed=true]{background:var(--acc);color:#1c2620}
+.acts button{display:flex;align-items:center;gap:5px;padding:5px 7px;border-radius:7px;font-size:14px}.acts button:hover{background:rgba(255,255,255,.1)}.acts svg{width:18px;height:18px}
+#tr #walk{display:flex;align-items:center;gap:6px;background:var(--acc);color:#1c2620;font-weight:700;padding:5px 12px 5px 8px;margin-left:4px}#tr #walk:hover{background:#ffdf9c}
+#wk{position:absolute;left:0;right:0;bottom:18px;display:grid;justify-items:center;gap:12px}#wa{padding:12px 22px;font-size:19px;font-weight:700;background:var(--acc);color:#1c2620;border:0;cursor:pointer}#wa:hover{background:#ffdf9c}#wa kbd{background:#1c2620;color:var(--acc)}.wh{text-align:center;line-height:2}#nav{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:grid;padding:4px;gap:2px}#nav button{width:42px;height:42px;border-radius:9px;font:700 22px/1 "Segoe UI",sans-serif;display:grid;place-items:center}#nav button:hover{background:rgba(255,255,255,.14)}.wh{font-size:14px;text-shadow:0 1px 4px #000,0 0 10px #000}kbd{font:700 13px/1 "Segoe UI",sans-serif;background:var(--ink);color:#1c2620;border-radius:5px;padding:4px 7px;margin:0 5px 0 10px;text-shadow:none;display:inline-block}
+.bub{position:absolute;left:0;top:0;background:#fbf4e2;color:#26302a;padding:5px 11px;border-radius:11px;font-size:14px;white-space:nowrap}.hrt{position:absolute;left:0;top:0}.hrt svg{width:22px;height:22px;fill:#f0604e}
+#jobp{position:absolute;left:0;top:0;width:252px;padding:12px;display:grid;gap:6px;pointer-events:auto}#jobp b{font:700 18px/1.2 var(--ser)}#jobp small{font-size:13px;color:var(--dim)}.jc{display:grid;gap:3px}.jc button{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;font-size:15px;text-align:left}.jc button:hover{background:rgba(255,255,255,.12)}.jc button[aria-pressed=true]{background:var(--acc);color:#1c2620}.jc svg{width:21px;height:21px}
+.jf{display:grid;place-content:center;justify-items:center;min-width:74px;font-size:13px;color:var(--dim)}.jf b{font:700 26px/1 var(--ser);color:var(--acc)}
+.jb{display:grid;justify-items:center;gap:3px;min-width:104px;padding:7px 6px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13px}.jb.on{background:rgba(255,214,130,.2)}#tray .jb i{height:26px;width:auto;background:none;border:0;display:block}.jb svg{width:26px;height:26px}.jb p{margin:0;display:flex;align-items:center;gap:9px}#tray .jb p button{width:30px;min-width:30px;height:28px;padding:0;border-radius:7px;background:rgba(255,255,255,.14);font:700 19px/1 sans-serif;display:grid;place-items:center}#tray .jb p button:hover{background:var(--acc);color:#1c2620}.jb p b{min-width:16px;text-align:center;font-size:16px}
+#menu{position:fixed;inset:0;background:linear-gradient(90deg,rgba(8,14,12,.88),rgba(8,14,12,.45) 45%,transparent 75%);display:flex;align-items:center}
+#menu>div{margin-left:clamp(24px,7vw,110px);max-width:430px;display:grid;gap:12px;justify-items:start}
+h1{font:700 60px/1.02 var(--ser);margin:0 0 4px;text-wrap:balance}#menu p{margin:0 0 8px;font-size:17px;color:#e6dfcb}
+.big{background:var(--acc);color:#1c2620;font-weight:700;font-size:18px;padding:13px 30px;border-radius:10px}.big:hover{background:#ffdf9c}.sec{padding:10px 18px;border-radius:10px;background:rgba(255,255,255,.12)}.sec:hover{background:rgba(255,255,255,.2)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:12px 0 0;font-size:15px}dt{color:var(--acc);font-weight:700}dd{margin:0;color:#e6dfcb}
+#menu label{font-size:15px;color:var(--dim)}select{background:#25302b;padding:6px 10px;border-radius:8px;margin-left:8px}
+#ld{position:fixed;inset:0;display:grid;place-items:center;background:#0d1412;font:700 26px var(--ser);z-index:5}
+#nav,#top,#tr,#bot,#brush,#toast,#wk,#menu>div{zoom:var(--z,1)}
+@media(max-width:900px){.st.op{display:none}#time{width:80px}#cats button{min-width:62px}}
+@media(max-height:620px){#tray i{height:44px}#menu dl{display:none}h1{font-size:44px}#brush{bottom:200px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style><link rel="stylesheet" href="ixcham.css"></head><body>
+<canvas id="c"></canvas>
+<div id="over"><div id="selp" class="pn hide"></div></div>
+<div id="hud" class="hide">
+ <div id="top" class="pn"><div id="stage"></div><div class="st">Aholi<b id="pop">0</b></div><div class="st op">Binolar<b id="hs">0</b></div><div class="st op">Hayvonlar<b id="an">0</b></div><div class="st op">Hosil<b id="don">0</b></div><div class="st op">Yog'och<b id="yo">0</b></div><div class="st op">Xashak<b id="xa">0</b></div></div>
+ <div id="tr" class="pn"><span id="clk">06:00</span><input id="time" type="range" min="0" max="1.366" step=".001" aria-label="Kun vaqti">
+ <button id="walk" title="3D yurish · F" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="5.500" r="2.600"/><path d="M16 11l-2 8 5 4 1 6M14 19l-3 9M16 11l-5 3-1 5M17 12l3 4 4 1"/></svg><span>Yurish</span></button>
+ <span id="sea" role="group" aria-label="Fasl"><button title="Bahor" aria-label="Bahor"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="16" cy="16" r="3"/><path d="M16 13c-5-8 5-8 0 0M19 15c6-7 9 2 0 1M18 19c8 3 1 9-1 0M14 19c-2 9-9 3-1 0M13 15c-9 1-6-8 0-1"/></svg></button><button title="Yoz" aria-label="Yoz"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="16" r="5.500"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M7 7l3 3M22 22l3 3M25 7l-3 3M10 22l-3 3"/></svg></button><button title="Kuz" aria-label="Kuz"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 26C5 12 14 5 27 5c0 13-6 22-18 19M7 28C10 20 15 15 21 11"/></svg></button><button title="Qish" aria-label="Qish"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 4v24M5.500 10l21 12M26.500 10l-21 12M12.500 6l3.500 3 3.500-3M12.500 26l3.500-3 3.500 3M5 15l4-1-1-4M27 17l-4 1 1 4M27 15l-4-1 1-4M5 17l4 1-1 4"/></svg></button></span>
+ <button id="flow" title="Vaqtni to'xtatish" aria-label="Vaqtni to'xtatish"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 8v16M20 8v16"/></svg></button>
+ <button id="undo" disabled title="Ortga · Ctrl+Z" aria-label="Ortga qaytarish"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6l-6 6 6 6M5 12h14a7 7 0 0 1 0 14h-6"/></svg></button>
+ <button id="mute" title="Ovoz · M" aria-label="Ovozni o'chirish"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12v8h5l7 6V6l-7 6zM22 11c3 3 3 7 0 10"/></svg></button>
+ <button id="mn" title="Menyu · Esc" aria-label="Menyu"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9h20M6 16h20M6 23h20"/></svg></button></div>
+ <div id="toast" class="pn" role="status"></div>
+ <div id="brush" class="pn hide"><label>Kattaligi<input id="bs" type="range" min="1" max="45" step=".2"></label><label id="pw">Kuchi<input id="ps" type="range" min=".25" max="3" step=".05" value="1"></label></div>
+ <div id="wk" class="hide"><button id="wa" class="pn hide"><kbd>E</kbd><span></span></button><div class="wh bq">Yerni bosing: boradi. Odam, daraxt yoki uyni bosing: ish boshlanadi. Suring: atrofga qarash</div><div class="wh sq"><b>Yerni bosing</b>: o'sha yerga boradi. <b>Odam, daraxt, hayvon yoki uyni bosing</b>: ishni boshlaydi. <b>Ushlab suring</b>: atrofga qarash<br><kbd>W A S D</kbd> yurish <kbd>Shift</kbd> yugurish <kbd>Bo'shliq</kbd> sakrash <kbd>F</kbd> tepadan ko'rish</div></div>
+ <div id="nav" class="pn"><button data-n="in" aria-label="Yaqinlashtirish" title="Yaqinlashtirish">+</button><button data-n="out" aria-label="Uzoqlashtirish" title="Uzoqlashtirish">−</button><button data-n="l" aria-label="Chapga burish" title="Chapga burish">⟲</button><button data-n="r" aria-label="O'ngga burish" title="O'ngga burish">⟳</button><button data-n="up" aria-label="Qiyalik" title="Tepadan yoki yondan">◱</button></div>
+ <div id="bot"><div id="hint"></div><div id="tray" class="pn hide"></div><div id="cats" class="pn"></div></div>
+</div>
+<div id="menu"><div><h1>Jonli orol 2</h1><p>Yerni ko'taring, ariq qazing, o'rmon eking. Uy qursangiz, oilalar o'zi ko'chib keladi. Hamma narsa bepul.</p>
+<button id="go" class="big">Boshlash</button><button id="new" class="sec">Yangi orol</button><button id="old" class="sec hide">Yangilanishdan oldingi orol</button>
+<label>Grafika<select id="q"><option value="a">Avtomatik</option><option value="0">Eng yuqori</option><option value="1">Yuqori</option><option value="3">O'rta</option><option value="5">Tez</option></select></label>
+<dl class="sq"><dt>Chap tugma</dt><dd>qurish, tanlash</dd><dt>O'ng tugma</dt><dd>ushlab, burish</dd><dt>G'ildirak</dt><dd>yaqinlashish</dd><dt>W A S D</dt><dd>orol bo'ylab yurish</dd><dt>F</dt><dd>orolda 3D yurish: yerni bosing, boradi</dd><dt>Ctrl+Z</dt><dd>ortga qaytarish</dd></dl>
+<dl class="bq"><dt>Bir barmoq</dt><dd>qurish, tanlash, orolni surish</dd><dt>Ikki barmoq</dt><dd>yaqinlashtirish va burish</dd><dt>Yurish</dt><dd>yerni bossangiz, o'sha yerga boradi</dd></dl></div></div>
+<div id="ld">Orol uyg'onyapti…</div>
+<script src="kutubxona/three.min.js"></script><script src="asos.js"></script><script src="tabiat.js"></script><script src="orol.js"></script><script src="bld.js"></script><script src="yer.js"></script><script src="bino.js"></script><script src="fasl.js"></script><script src="tana.js"></script><script src="jon.js"></script><script src="ovoz.js"></script><script src="ish.js"></script><script src="yur.js"></script><script src="oyin.js"></script><script src="teginish.js"></script>
+</body></html>

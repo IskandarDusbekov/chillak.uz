@@ -1,0 +1,24 @@
+[Unit]
+Description=Chillak do'stlar xonasi (Ariqni birga o'ynash)
+After=network.target
+
+[Service]
+User=chillak
+Group=chillak
+WorkingDirectory=/srv/chillak/kod/sayt
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/srv/chillak/venv/bin/python manage.py xona /run/chillak-xona/xona.sock
+RuntimeDirectory=chillak-xona
+RuntimeDirectoryMode=0755
+Restart=always
+RestartSec=3
+# Saytdan alohida: bu yerda yuklama oshsa ham, sayt sekinlashmaydi
+MemoryMax=200M
+CPUQuota=50%
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

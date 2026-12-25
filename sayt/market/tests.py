@@ -19,7 +19,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from . import bot, seo, statistika
+from . import bot, seo, statistika, xona
 from .models import BoshQator, Hisob, Kategoriya, KirishSorovi, Oyin, Sahifa, Saqlash, Sozlama, Voqea
 
 
@@ -728,12 +728,12 @@ class SeoTest(TestCase):
 
 class OyinFayllariTest(TestCase):
     def test_yangi_oyinlar_internetsiz_ishlaydi(self):
-        for slug in ("ipak-yoli", "kitob-ichidagi-jang", "jonli-orol"):
+        for slug in ("ipak-yoli", "kitob-ichidagi-jang", "jonli-orol", "jonli-orol-2", "fizika-dunyosi", "ariq-qoshni"):
             papka = settings.OYIN_PAPKA / slug
             html = (papka / "index.html").read_text(encoding="utf8")
             for f in [papka / "index.html", *papka.glob("*.js")]:
                 if f.name != "three.min.js":
-                    self.assertNotRegex(f.read_text(encoding="utf8"), r"(src|href)=[\"']?(https?:)?//|url\([\"']?https?:|fetch\(|import\(", f)
+                    self.assertNotRegex(f.read_text(encoding="utf8"), r"(src|href)=[\"']?(https?:)?//|url\([\"']?https?:|fetch\((?!'/xona/')|import\(", f)
             for ichki in re.findall(r'<script src="([^"]+)"|url\((shrift/[^)]+)\)', html):
                 self.assertTrue((papka / "".join(ichki)).is_file(), ichki)
             # Saqlash skripti o'yinnikidan oldin tursin va saytdagi bilan bir xil bo'lsin
@@ -772,6 +772,26 @@ class KatalogTest(TestCase):
         call_command("malumot_qosh", self.arxiv, stdout=io.StringIO())
         self.assertEqual(Oyin.objects.get(slug="ipak-yoli").holat, "tez_orada")
 
+    def test_yangi_versiya_faylni_almashtiradi(self):
+        k = Kategoriya.objects.create(nom="Tezkor", slug="tezkor", izoh="x")
+        o = Oyin.objects.create(nom="Ariq", slug="ariq-qoshni", kategoriya=k, holat="tayyor", qisqa="Panelda yozilgan")
+        o.versiyalar.create(raqam="1.0")
+        joy = self.papka / "server/oyinlar/ariq-qoshni"
+        joy.mkdir(parents=True)
+        (joy / "index.html").write_text("eski")
+        (self.papka / "server/kelgan_oyinlar.json").write_text('["ariq-qoshni"]')
+        with self.settings(ESKI_OYINLAR=self.papka / "server/eski"):
+            call_command("malumot_qosh", self.arxiv, stdout=io.StringIO())
+            o.refresh_from_db()
+            self.assertEqual((o.versiya.raqam, o.qisqa), ("1.1", "Panelda yozilgan"))
+            self.assertTrue((joy / "dost.js").is_file())
+            self.assertEqual((self.papka / "server/eski/ariq-qoshni/index.html").read_text(), "eski")
+            # Paneldan yangiroq versiya qo'yilgan bo'lsa, unga tegilmaydi
+            o.versiyalar.create(raqam="1.2")
+            (joy / "index.html").write_text("paneldan")
+            call_command("malumot_qosh", self.arxiv, stdout=io.StringIO())
+        self.assertEqual((joy / "index.html").read_text(), "paneldan")
+
     def test_windows_havolasi_fayl_kelgach_yoqiladi(self):
         k = Kategoriya.objects.create(nom="Dam olish", slug="dam-olish", izoh="x")
         Oyin.objects.create(nom="Jonli orol", slug="jonli-orol", kategoriya=k, holat="tez_orada", qisqa="x", tavsif="O‘yin tez orada ochiladi", seo_sarlavha="Admin yozgan")
@@ -796,3 +816,61 @@ class KatalogTest(TestCase):
         call_command("malumot_qosh", self.arxiv, stdout=io.StringIO())
         o.refresh_from_db()
         self.assertEqual(o.windows_havola, "")
+
+
+class XonaTest(TestCase):
+    def setUp(self):
+        xona.xonalar.clear()
+        xona.urinishlar.clear()
+
+    def sora(self, hozir=0, ip="1.1.1.1", **s):
+        holat, tana = xona.javob(json.dumps(s).encode(), ip, hozir)
+        self.assertEqual(holat, 200)
+        return json.loads(tana)
+
+    def test_besh_kishi_sigadi_oltinchi_sigmaydi(self):
+        bir = self.sora(a="kir", ism="Ali<b>")
+        self.assertEqual(bir["orin"], 2)
+        joylar = {bir["orin"]} | {self.sora(a="kir", kod=bir["kod"].lower(), ism="x")["orin"] for _ in range(4)}
+        self.assertEqual(joylar, {0, 1, 2, 3, 4})
+        self.assertEqual(self.sora(a="kir", kod=bir["kod"])["xato"], "tola")
+        # O'z siri bilan qaytgan odam o'z hovlisiga kiradi
+        self.assertEqual(self.sora(a="kir", kod=bir["kod"], sir=bir["sir"])["orin"], 2)
+        self.assertEqual(xona.xonalar[bir["kod"]]["o"][2]["ism"], "Do‘st")
+
+    def test_holat_bog_va_hodisa_dostga_yetadi(self):
+        a = self.sora(a="kir", ism="Ali")
+        b = self.sora(a="kir", kod=a["kod"], ism="Vali", hozir=1)
+        kim = lambda q: {k: q[k] for k in ("kod", "orin", "sir")}  # noqa: E731
+        self.sora(**kim(a), hozir=1, h={"x": 1}, b={"d": "11"}, e=[{"t": "salom"}])
+        q = self.sora(**kim(b), hozir=1, n=b["n"])
+        self.assertEqual((q["bosh"], q["o"]["2"]["ism"], q["o"]["2"]["h"]), (2, "Ali", {"x": 1}))
+        self.assertEqual((q["b"], q["e"]), ({"2": {"d": "11"}}, [[2, {"t": "salom"}]]))
+        q = self.sora(**kim(b), hozir=1, n=q["n"], v={"2": 1})
+        self.assertNotIn("b", q)
+        self.assertEqual(q["e"], [])
+        # Boshlik oynani yopib qo'ysa, qishloqni boshqasi yuritadi
+        self.assertEqual(self.sora(**kim(a), hozir=1, h={"u": 1})["bosh"], b["orin"])
+        # Sirsiz birovning nomidan yozib bo'lmaydi
+        self.assertEqual(self.sora(kod=a["kod"], orin=2, sir="x", h={"x": 9})["xato"], "topilmadi")
+        # Jim qolgan odam ko'rinmaydi, boshlik boshqasiga o'tadi, joyi esa saqlanadi
+        q = self.sora(**kim(b), hozir=60)
+        self.assertEqual((q["o"], q["bosh"]), ({}, b["orin"]))
+        self.assertEqual(self.sora(**kim(a), hozir=61)["o"][str(b["orin"])]["ism"], "Vali")
+
+    def test_server_qayta_yonsa_xona_tiklanadi(self):
+        a = self.sora(a="kir", ism="Ali")
+        xona.xonalar.clear()
+        self.assertEqual(self.sora(kod=a["kod"], orin=2, sir=a["sir"])["xato"], "topilmadi")
+        self.assertEqual(self.sora(a="kir", kod=a["kod"], orin=2, sir=a["sir"])["sir"], a["sir"])
+
+    def test_yomon_sorov_va_kod_taxmini(self):
+        for tana, holat in ((b"x", 400), (b"[]", 400), (b'{"h":NaN}', 400), (b'{"a":"kir","sir":"\\ud800"}', 200), (b" " * 30000, 413)):
+            self.assertIn(xona.javob(tana, "2.2.2.2", 0)[0], (holat, 400))
+        javoblar = [self.sora(a="kir", kod="AAAAA")["xato"] for _ in range(21)]
+        self.assertEqual((javoblar[0], javoblar[-1]), ("topilmadi", "sekin"))
+        a = self.sora(a="kir")
+        self.sora(**{k: a[k] for k in ("kod", "orin", "sir")}, h={"x": "a" * 5000}, e=[{"t": "a" * 5000}] * 3)
+        self.assertEqual((xona.xonalar[a["kod"]]["o"][2]["h"], xona.xonalar[a["kod"]]["e"]), (None, []))
+        self.sora(a="kir", hozir=9999)
+        self.assertNotIn(a["kod"], xona.xonalar)

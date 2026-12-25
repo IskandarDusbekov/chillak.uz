@@ -17,7 +17,7 @@ scene.add(hemi,sun,sun.target);
 const U={T:{value:0},sunDir:{value:new V3(.4,.7,.3)},sunCol:{value:C(0xfff0d0)},skyA:{value:C(0x3f9fd8)},skyB:{value:C(0xcdeaf0)},wet:{value:null},hmap:{value:null},fogC:{value:scene.fog.color},ctr:{value:new THREE.Vector2()},pl:{value:new THREE.Vector4(.5,.5,15,1)},res:{value:new THREE.Vector2(1,1)},lm:{value:null},lamp:{value:0},amb:{value:1},star:{value:0},refl:{value:null},uTM:{value:new THREE.Matrix4()},rf:{value:0}};
 
 /* ---------- joylashuv ---------- */
-const NG=5, GX=[-64,-32,0,32,64], ME=2, JX=GX.map(g=>g-11.2), TAU=Math.PI*2;
+const NG=5, GX=[-64,-32,0,32,64], ME=DOST?DOST.orin:2, JX=GX.map(g=>g-11.2), TAU=Math.PI*2;
 const GN=17, GR=27, CS=1.6, GZ=6;                       // bog' to'ri: 17x27 katak, 1.6 m
 const cellX=(g,c)=>GX[g]-13.6+CS*(c+.5), cellZ=r=>GZ+CS*(r+.5);
 const LEV=[[11,8],[14,12],[17,17],[17,27]];     // bog' kattaligi (ustun, qator)

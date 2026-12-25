@@ -26,8 +26,8 @@ const setI=(im,i,x,y,z,sx,sy=sx,sz=sx,ry=0)=>{QQ.setFromAxisAngle(UP,ry);im.setM
 function inst(g,m,n,sh=true){const i=new THREE.InstancedMesh(g,m,n);i.castShadow=sh;i.receiveShadow=true;i.frustumCulled=false;scene.add(i);return i}
 const solids=[];const solid=(x,z,w,d)=>solids.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});
 const GCOL=['#7a5cc0','#d8432b','#ffa02e','#d64f8f','#2f7fd0'];
-const SORI={x:9.5,z:.6},CART={x:4,z:.4},CX=JX[ME]-2.7,MOT={x:JX[ME]-3.9,z:8.4};
-const BOXP={x:2.7,z:-11.6},SRC={x:GX[ME]+2.9,z:5.4};const LP={x:-93,z:zc(-93)+3.4},MF={x:JX[ME]+3.6,z:3.85};NOG.push({x:LP.x,z:LP.z,r:.9},{x:MF.x,z:MF.z,r:.6},{x:BOXP.x,z:BOXP.z,r:1.2},{x:SORI.x,z:SORI.z,r:1.7},{x:CART.x,z:CART.z,r:1.3},{x:MOT.x,z:MOT.z+.8,r:1.3});
+const SORI={x:GX[ME]+9.5,z:zc(GX[ME]+9.5)+.6-zc(9.5)},CART={x:GX[ME]+4,z:zc(GX[ME]+4)+.4-zc(4)},CX=JX[ME]-2.7,MOT={x:JX[ME]-3.9,z:8.4};
+const BOXP={x:GX[ME]+2.7,z:-11.6},SRC={x:GX[ME]+2.9,z:5.4};const LP={x:-93,z:zc(-93)+3.4},MF={x:JX[ME]+3.6,z:3.85};NOG.push({x:LP.x,z:LP.z,r:.9},{x:MF.x,z:MF.z,r:.6},{x:BOXP.x,z:BOXP.z,r:1.2},{x:SORI.x,z:SORI.z,r:1.7},{x:CART.x,z:CART.z,r:1.3},{x:MOT.x,z:MOT.z+.8,r:1.3});
 GX.forEach((g,i)=>NOG.push({x:g+(i%2?3:-3),z:-24,r:7.4}));
 
 /* ---------- barglar materiali: o'yinchini to'sgan shox shaffoflashadi ---------- */
@@ -196,7 +196,7 @@ function animate(G,sp,dt,sw,pose){const run=clamp(sp/5.5);G.ph+=sp*dt*2.0;G.pk=M
  if(sw>=0){const u=sw<.5?sm(0,.5,sw):1-sm(.5,.68,sw);G.A[1].rotation.set(lerp(-.55,-2.75,u),0,0);G.A[0].rotation.set(lerp(-.75,-2.6,u),0,.35);G.A[1].k.rotation.x=lerp(-.2,-.75,u);G.A[0].k.rotation.x=lerp(-.35,-.9,u);G.B.rotation.x=lerp(.62,-.12,u);return}
  if(G.pk>0){const u=Math.sin(G.pk*9)*.25;G.A[0].rotation.set(-2.5+u,0,-.15);G.A[1].rotation.set(-2.5-u,0,.15);G.A[0].k.rotation.x=G.A[1].k.rotation.x=-.4;return}
  to(G.A[0],'x',Math.sin(q)*.75*run);to(G.A[1],'x',-Math.sin(q)*.4*run-.1);G.A[0].rotation.z=-.07;G.A[1].rotation.z=.07;to(G.A[0].k,'x',-.25-.75*run);to(G.A[1].k,'x',-.55-.3*run)}
-function label(txt,bg,fg,w=256){const t=canvasTex(w,72,g=>{g.font='700 34px "Baloo 2",sans-serif';const q=Math.min(w-8,g.measureText(txt).width+34);g.fillStyle=bg;g.beginPath();g.roundRect((w-q)/2,8,q,54,20);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,37)});
+function label(txt,bg,fg,w=256){const t=canvasTex(w,72,g=>{g.font='700 34px Nunito,sans-serif';const q=Math.min(w-8,g.measureText(txt).width+34);g.fillStyle=bg;g.beginPath();g.roundRect((w-q)/2,8,q,54,20);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,37)});
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true,fog:false}));s.scale.set(w/256*2.1,.59,1);s.renderOrder=5;return s}
 
 /* ---------- zarralar ---------- */

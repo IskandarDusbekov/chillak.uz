@@ -1,0 +1,21 @@
+/* Telefon va kichik ekran: tepada ikki qator, pastda ixcham lavha. Soatni bosganda kun vaqti va fasl ochiladi */
+.xt{text-align:center;padding:24px}.xt p{font:500 16px/1.4 Manrope,sans-serif;max-width:34ch}
+.bq,.barmoq .sq{display:none}.barmoq dl.bq{display:grid}.barmoq div.bq{display:block}
+#menu{overflow-y:auto}#clk{cursor:pointer}
+@media(max-width:860px),(max-height:500px){
+#menu{background:rgba(8,14,12,.72)}#menu>div{margin:auto;padding:20px 24px;zoom:1}h1{font-size:42px}
+#top,#tr{left:max(8px,env(safe-area-inset-left));top:8px;right:auto;padding:4px 2px}#stage{font-size:17px;padding:0 10px}.st{padding:0 10px;font-size:14px}.st.op{display:none}
+#tr{top:52px;padding:2px 4px;gap:0;flex-wrap:wrap;max-width:calc(100vw - 16px)}#tr button{min-width:44px;height:44px;display:grid;place-items:center;padding:0}#tr #walk{display:flex;height:36px;padding:0 12px 0 6px;margin:0 4px}
+#clk{height:44px;display:grid;place-items:center;padding:0 10px;text-decoration:underline dotted;text-underline-offset:4px}#time,#sea{display:none}
+.vaqt #time{display:block;order:8;width:120px;margin:0 8px}.vaqt #sea{display:flex;order:9;border:0}
+#nav{display:none}#toast{top:104px;width:max-content;max-width:calc(100vw - 24px);font-size:16px;padding:8px 14px}
+#bot{bottom:max(6px,env(safe-area-inset-bottom));padding:0 6px;gap:4px}#hint{font-size:13px;text-align:center}
+#tray{padding:4px}#tray button{width:80px}#tray i{width:74px;height:50px}#cats{padding:3px}#cats button{min-width:60px;min-height:48px;padding:4px 5px}
+#brush{left:8px;bottom:206px;width:150px;padding:8px 10px}#jobp,#selp{width:200px;padding:10px}.acts button,.chips button{min-height:40px}.hd{width:44px;height:44px}#wk{bottom:14px;padding:0 10px}
+}
+@media(max-height:500px){
+#tr{left:auto;right:max(8px,env(safe-area-inset-right));top:8px;max-width:62vw}#toast{top:60px}#hint{display:none}
+#tray button{width:70px;padding:2px}#tray i{width:60px;height:34px}#cats button{min-width:0;min-height:44px;padding:4px 9px;flex-direction:row;gap:5px}#cats svg{width:20px;height:20px}#brush{bottom:138px}
+}
+/* o'rta ekranda ikki lavha ustma-ust chiqmasin */
+@media(min-width:861px){#top{flex-wrap:wrap;height:42px;align-content:flex-start;row-gap:24px;overflow:hidden;max-width:calc(100vw / var(--z,1) - 730px)}}

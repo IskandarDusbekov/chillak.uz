@@ -7,7 +7,7 @@ Ubuntu 22.04+ yoki Debian 12+ uchun. Chillak faqat o'z joylaridan foydalanadi:
 | Kod, o'yinlar, sozlama, zaxira | `/srv/chillak` |
 | Baza va foydalanuvchi | `chillak` |
 | Nginx | bitta fayl, `zz-chillak.conf` |
-| Xizmatlar | `chillak-sayt`, `chillak-bot`, `chillak-zaxira.timer`, `chillak-https.timer` |
+| Xizmatlar | `chillak-sayt`, `chillak-xona` (Ariqni do'stlar bilan o'ynash), `chillak-bot`, `chillak-zaxira.timer`, `chillak-https.timer` |
 
 Boshqa saytlarning fayliga tegmaydi. Umumiy tomoni: Nginx qayta o'qitiladi (to'xtamaydi), yetishmagan dasturlar `apt` bilan o'rnatiladi. Sayt 900 MB xotira va 1 yadrodan ortiq ololmaydi.
 
@@ -51,7 +51,7 @@ Keyin `chillak yangila`: fayl joyida bo'lsa, "Yuklab olish" tugmasi o'zi chiqadi
 
 **Keyin** zaxira oladi, yangi kodni qo'yadi, sayt ochilmasa eski kodga qaytadi. Baza tuzilishi o'zgargan bo'lsa, u o'zi orqaga qaytmaydi, zaxiradan tiklanadi.
 
-**Nima ketadi:** commit qilingan kod va serverga hali bormagan o'yin kartalari fayllari bilan. Serverda bor o'yin, hisob, natija va sozlama o'zgarmaydi. O'yinning yangi versiyasi serverdagi panelda ZIP bilan yuklanadi.
+**Nima ketadi:** commit qilingan kod va serverga hali bormagan o'yin kartalari fayllari bilan. Hisob, natija va sozlama o'zgarmaydi. Serverda bor o'yinning fayli faqat katalogda yangiroq versiyasi bo'lsa almashadi (masalan 1.0 turibdi, 1.1 keldi), eskisi `eski_oyinlar` da qoladi. Yangi versiyani paneldan ZIP bilan yuklasa ham bo'ladi, u ustidan yozilmaydi.
 
 ## Domen va HTTPS
 Domen olingan joyda uchta A yozuvi, uchalasi ham `SERVER_IP` ga: `@`, `www`, `oyin`. AAAA yozuvi bo'lsa, o'chiring.

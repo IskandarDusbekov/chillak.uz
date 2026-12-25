@@ -67,10 +67,26 @@
   // O'yin oynasi: to'liq ekran (iPhone brauzerida bu imkon yo'q)
   // Klaviatura darrov o'yinga ishlashi uchun
   const maydon = document.getElementById("maydon");
+  const EKRAN = "chillak.ekran";
+  const oddiyEkran = () => { try { return localStorage.getItem(EKRAN) === "oddiy"; } catch { return false; } };
+  // Butun sahifa kattalashadi, iframe'ning o'zi emas: saqlash haqidagi xabar ham ko'rinib turadi
+  const toliqEkran = () => {
+    try { localStorage.removeItem(EKRAN); } catch {}
+    return document.documentElement.requestFullscreen({ navigationUI: "hide" }).then(() => maydon.focus()).catch(() => {});
+  };
   if (maydon) {
     // O'yin tayyor bo'lguncha qotib turadi, shu paytda ustida yuklanish ekrani ko'rinadi.
     // "load" o'yinning hamma kodi ishga tushgandan keyin keladi.
     const parda = document.getElementById("yuklanish");
+    const tanlov = document.getElementById("ekran-tanlov"), [katta, shu] = tanlov.children;
+    const och = () => {
+      parda.classList.add("ketdi");
+      setTimeout(() => parda.remove(), 500);
+      maydon.focus();
+    };
+    // Brauzer to'liq ekranni faqat odam bosganda ochadi, shuning uchun o'yin oldidan tugma chiqadi
+    katta.onclick = () => { toliqEkran(); och(); };
+    shu.onclick = () => { try { localStorage.setItem(EKRAN, "oddiy"); } catch {} och(); };
     const sekin = setTimeout(() => {
       document.getElementById("yuklanish-soz").textContent = "Internet sekin ko‘rinadi, yana biroz kuting";
       document.getElementById("yuklanish-qayta").hidden = false;
@@ -79,16 +95,24 @@
       clearTimeout(sekin);
       maydon.focus();
       // Birinchi kadr chizilib olishi uchun yana bir lahza
-      setTimeout(() => parda.classList.add("ketdi"), 400);
-      setTimeout(() => parda.remove(), 900);
+      setTimeout(() => {
+        if (!document.fullscreenEnabled || document.fullscreenElement || oddiyEkran()) return och();
+        parda.classList.add("tayyor");
+        document.getElementById("yuklanish-qayta").hidden = true;
+        document.getElementById("yuklanish-soz").textContent = "O‘yin tayyor";
+        tanlov.hidden = false;
+        katta.focus();
+      }, 400);
     }, { once: true });
     // Avval yuklanish ekrani chizilsin, o'yin keyin boshlansin
-    setTimeout(() => { maydon.src = maydon.dataset.src; }, 60);
+    // Do'sti yuborgan havola: /o/<o'yin>/oyna/?xona=KOD
+    const xona = /^[A-Za-z0-9]{5}$/.exec(new URLSearchParams(location.search).get("xona") || "");
+    setTimeout(() => { maydon.src = maydon.dataset.src + (xona ? "#xona=" + xona[0] : ""); }, 60);
   }
   const toliq = document.getElementById("toliq");
   if (toliq) {
     if (!document.fullscreenEnabled) toliq.hidden = true;
-    toliq.onclick = () => maydon.requestFullscreen().then(() => maydon.focus()).catch(() => {});
+    toliq.onclick = toliqEkran;
   }
 
   // Necha soniya o'ynaldi: faqat sahifa ko'rinib turgan vaqt sanaladi

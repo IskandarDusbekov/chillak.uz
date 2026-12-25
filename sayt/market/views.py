@@ -7,11 +7,12 @@ from django.http import FileResponse, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.decorators.http import require_POST
 from django.views.static import serve
 
-from . import oyin_zip, seo, statistika
+from . import oyin_zip, seo, statistika, xona
 from .hisob import SEANS, kirgiz, kop_sorov
 from .models import BoshQator, Hisob, Kategoriya, KirishSorovi, Oyin, Sahifa, Saqlash, Sozlama, Voqea
 
@@ -190,6 +191,14 @@ def vaqt(request, pk):
         v.yangilandi = timezone.now()
         v.save(update_fields=["soniya", "yangilandi"])
     return HttpResponse(status=204)
+
+
+@csrf_exempt
+@require_POST
+def xona_sinov(request):
+    """Kompyuterda sinash uchun. Serverda buni alohida xizmat bajaradi: manage.py xona"""
+    holat, tana = xona.javob(request.body, request.META["REMOTE_ADDR"])
+    return HttpResponse(tana, status=holat, content_type="application/json")
 
 
 @xframe_options_exempt

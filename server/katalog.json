@@ -90,7 +90,7 @@
   "brauzerda": true,
   "windowsda": false,
   "yuklab_olish": false,
-  "ochilgan": 1,
+  "ochilgan": 15,
   "tartib": 1,
   "qoshilgan": "2026-12-25T04:00:00Z"
  }
@@ -133,18 +133,18 @@
   "nom": "Fizika dunyosi",
   "slug": "fizika-dunyosi",
   "kategoriya": 5,
-  "holat": "tez_orada",
+  "holat": "tayyor",
   "qisqa": "Uy quring, raketa uchiring, suv oqizing",
-  "tavsif": "Bu yerda hamma narsani sinab ko‘rish mumkin. G‘isht, arqon, suv va raketa haqiqiy fizika qonunlari bilan harakat qiladi.\n\nTo‘g‘ri yoki noto‘g‘ri javob yo‘q: narsalarni maydonga qo‘yasiz, ishga tushirasiz va natijani kuzatasiz. Uy nega qulaganini, raketa nega qiyshayganini o‘zingiz topasiz.\n\nO‘yin maktab o‘quvchilariga fizikani zerikmasdan tushunishga yordam beradi. Hozir tayyorlanyapti, tez orada brauzerda ochiladi.",
-  "boshqaruv": "Pastdan narsa tanlang\nUni maydonga qo‘ying\nIshga tushiring va kuzating",
+  "tavsif": "Bu yerda hamma narsani sinab ko‘rish mumkin. G‘isht, arqon, suv va raketa haqiqiy fizika qonunlari bilan harakat qiladi.\n\nUchta joy bor: Xona, Tashqari va Tepadan. Tashqarida ustaxona, g‘ishtli uy, ko‘l, raketa maydoni va laboratoriya tayyor turibdi: borib, ulardagi narsalarni ushlab ko‘ring, buzing yoki o‘zgartiring. Yog‘och, temir, shisha, muz va boshqa materiallardan o‘zingiz ham quraman desangiz, hammasi pastdagi panelda.\n\nElektr zanjiri, magnit, prujina, tishli g‘ildirak, gaz va olov ham bor. Vaqtni sekinlashtirish yoki to‘xtatib, bitta qadamdan yurgizish mumkin. “Formula” ni bossangiz, ko‘rayotgan narsangizning formulasi chiqadi.\n\nTo‘g‘ri yoki noto‘g‘ri javob yo‘q. Uy nega qulaganini, raketa nega qiyshayganini o‘zingiz topasiz.",
+  "boshqaruv": "Tepadan joyni tanlang, o‘ngdagi strelkalar bilan maydonlar orasida yuring\nPastdan material va narsa tanlab, maydonga qo‘ying\n“Ushlash” bilan narsalarni torting, “Ulash” bilan bir-biriga bog‘lang\nVaqtni to‘xtating yoki sekinlashtiring va nima bo‘lishini kuzating\nXato bo‘lsa, tepadagi strelka bilan ortga qaytaring",
   "yosh": 8,
   "seo_sarlavha": "Fizika dunyosi: qurish va tajriba o‘yini | Chillak",
-  "seo_tavsif": "Uy quring, raketa uchiring, suv oqizing va nima bo‘lishini kuzating. Fizika qonunlarini o‘yin orqali ko‘rsatadigan o‘zbekcha tajriba o‘yini.",
-  "kalit_sozlar": "fizika o‘yini, qurish o‘yini, tajriba o‘yini, raketa o‘yini, bilim o‘yini, bolalar uchun fizika",
+  "seo_tavsif": "Uy quring, raketa uchiring, elektr zanjiri yig‘ing va nima bo‘lishini kuzating. Haqiqiy fizika qonunlari bilan ishlaydigan o‘zbekcha o‘yin, bepul.",
+  "kalit_sozlar": "fizika o‘yini, qurish o‘yini, tajriba o‘yini, raketa o‘yini, elektr zanjiri, laboratoriya, bilim o‘yini, bolalar uchun fizika",
   "muqova": "",
   "banner": "",
-  "bannerda": false,
-  "banner_matn": "",
+  "bannerda": true,
+  "banner_matn": "Raketa uchadimi? Sinab ko‘ring.",
   "tolov": "bepul",
   "narx": null,
   "brauzer_havola": "",
@@ -154,7 +154,7 @@
   "yuklab_olish": false,
   "ochilgan": 0,
   "tartib": 3,
-  "qoshilgan": "2026-12-25T04:00:00Z"
+  "qoshilgan": "2026-12-25T16:03:36.302Z"
  }
 },
 {
@@ -276,7 +276,7 @@
   "brauzerda": true,
   "windowsda": false,
   "yuklab_olish": false,
-  "ochilgan": 0,
+  "ochilgan": 1,
   "tartib": 2,
   "qoshilgan": "2026-12-25T04:00:00Z"
  }
@@ -307,7 +307,7 @@
   "brauzerda": true,
   "windowsda": true,
   "yuklab_olish": false,
-  "ochilgan": 0,
+  "ochilgan": 1,
   "tartib": 8,
   "qoshilgan": "2026-12-25T04:00:00Z"
  }
@@ -320,13 +320,13 @@
   "slug": "ariq-qoshni",
   "kategoriya": 1,
   "holat": "tayyor",
-  "qisqa": "Suvni bog‘ingizga buring, daraxt eking va hosilni soting",
-  "tavsif": "Qishloqda bitta ariq bor, suv esa hammaga kerak. To‘rt qo‘shni ham o‘sha suvni kutib turibdi. To‘g‘onni oching, suvni o‘z bog‘ingizga buring va daraxtlarni sug‘oring.\n\nBog‘ga yuqoridan qarab, ariq, hovuz va devorlarni barmog‘ingiz bilan chizasiz, daraxt ekasiz. Hosilni sotib, bog‘ni kengaytirasiz. Qo‘shnilar bilan gaplashish, savdolashish, hatto ularning suv yo‘lini tarvuz bilan bekitib qo‘yish ham mumkin.\n\nKun botganda chiroqlar yonadi. O‘yin brauzerda ochiladi, natijangiz saqlanib qoladi.",
-  "boshqaruv": "Ariq bo‘yiga borib, to‘g‘onni oching\nSuvni bog‘ingizga burib, daraxtlarni sug‘oring\nYuqoridan ko‘rinishga o‘tib, yangi ariq chizing va daraxt eking\nHosilni sotib, bog‘ni kengaytiring",
+  "qisqa": "Suvni bog‘ingizga buring, do‘stlaringiz bilan bitta qishloqda yashang",
+  "tavsif": "Qishloqda bitta ariq bor, suv esa hammaga kerak. To‘g‘onni oching, suvni o‘z bog‘ingizga buring va daraxtlarni sug‘oring. Hosilni sotib, bog‘ni kengaytirasiz.\n\nDo‘stlar bilan ham o‘ynasa bo‘ladi: “Do‘stlar bilan” ni bosing, qishloq kodini yoki havolani yuboring. Bitta qishloqqa 5 kishigacha sig‘adi, har kimning o‘z uyi va bog‘i bor. Bir-biringizning bog‘ingizni ko‘rasiz, suv ulashasiz, tanga sovg‘a qilasiz. Bo‘sh hovlilarga qo‘shnilar qarab turadi.\n\nBog‘ga yuqoridan qarab, ariq, hovuz va devorlarni barmog‘ingiz bilan chizasiz, daraxt ekasiz. Yolg‘iz o‘ynasangiz, qo‘shnilar bilan savdolashish, hatto ularning suv yo‘lini tarvuz bilan bekitib qo‘yish ham mumkin.\n\nKun botganda chiroqlar yonadi. O‘yin brauzerda ochiladi, natijangiz saqlanib qoladi.",
+  "boshqaruv": "Ariq bo‘yiga borib, to‘g‘onni oching\nSuvni bog‘ingizga burib, daraxtlarni sug‘oring\nYuqoridan ko‘rinishga o‘tib, yangi ariq chizing va daraxt eking\nHosilni sotib, bog‘ni kengaytiring\n“Do‘stlar bilan” ni bosib, kod yoki havola orqali do‘stlaringizni chaqiring",
   "yosh": 6,
-  "seo_sarlavha": "Ariq: suv va bog‘ haqida 3D qishloq o‘yini | Chillak",
-  "seo_tavsif": "Qo‘shnilar bilan suv talashing, ariq ochib bog‘ingizni sug‘oring, hosilni soting. O‘zbek qishlog‘i haqidagi 3D o‘yin, brauzerda bepul o‘ynaladi.",
-  "kalit_sozlar": "ariq o‘yini, bog‘ o‘yini, ferma o‘yini, qishloq o‘yini, 3d o‘yin, suv o‘yini, dehqon o‘yini",
+  "seo_sarlavha": "Ariq: do‘stlar bilan 3D qishloq o‘yini, 5 kishigacha | Chillak",
+  "seo_tavsif": "Ariq ochib bog‘ingizni sug‘oring, hosilni soting. 5 kishigacha do‘stlar bitta qishloqda onlayn o‘ynaydi. O‘zbekcha 3D o‘yin, brauzerda bepul.",
+  "kalit_sozlar": "ariq o‘yini, do‘stlar bilan o‘yin, onlayn o‘yin, bog‘ o‘yini, ferma o‘yini, qishloq o‘yini, 3d o‘yin, dehqon o‘yini",
   "muqova": "",
   "banner": "",
   "bannerda": false,
@@ -338,7 +338,7 @@
   "brauzerda": true,
   "windowsda": true,
   "yuklab_olish": true,
-  "ochilgan": 4,
+  "ochilgan": 12,
   "tartib": 0,
   "qoshilgan": "2026-12-24T20:18:33.656Z"
  }
@@ -372,6 +372,37 @@
   "ochilgan": 0,
   "tartib": 3,
   "qoshilgan": "2026-12-25T15:10:36.046Z"
+ }
+},
+{
+ "model": "market.oyin",
+ "pk": 11,
+ "fields": {
+  "nom": "Jonli orol 2",
+  "slug": "jonli-orol-2",
+  "kategoriya": 4,
+  "holat": "tayyor",
+  "qisqa": "Orolda qishloq quring, oilalar o‘zi ko‘chib keladi",
+  "tavsif": "Bu safar orol kattaroq va unda butun bir qishloq yashaydi. Yerni ko‘tarasiz, ariq qazasiz, o‘rmon ekasiz, uy va do‘konlar qurasiz. Uy bitishi bilan unga oila ko‘chib keladi.\n\nAholi o‘z ishi bilan yuradi: kimdir dalada, kimdir do‘konda. Uyni bosib, o‘lchami va tomini o‘zgartirish mumkin. Odamlar, hayvonlar, hosil va yog‘och soni ekran tepasida ko‘rinib turadi.\n\n“Yurish” ni bossangiz, tepadan qarash tugaydi va siz o‘zingiz qurgan qishloq ko‘chasida yurasiz. Bahor, yoz, kuz va qishni, kun va tunni xohlagan payt almashtirasiz.\n\nHamma narsa bepul, yutqazish yo‘q. Orolingiz shu qurilmada, brauzerning o‘zida saqlanadi. O‘yin telefonda ham, kompyuterda ham ochiladi.",
+  "boshqaruv": "Pastdan bo‘lim tanlang: yer, suv, o‘rmon, uylar yoki do‘konlar\nNarsani tanlab, orolning kerakli joyini bosing\nSichqoncha g‘ildiragi yoki ikki barmoq bilan yaqinlashtiring va buring\nTayyor binoni bosib, o‘lchami va tomini o‘zgartiring\n“Yurish” ni bosib, qishloq ko‘chasiga tushing (klaviaturada F)",
+  "yosh": 6,
+  "seo_sarlavha": "Jonli orol 2: qishloq qurish o‘yini o‘zbek tilida | Chillak",
+  "seo_tavsif": "Orolda uy, do‘kon va dalalar quring, oilalar ko‘chib kelsin, keyin o‘z qishlog‘ingiz ko‘chasida yuring. Sokin 3D qurish o‘yini, brauzerda bepul.",
+  "kalit_sozlar": "jonli orol 2, qishloq qurish o‘yini, shahar qurish o‘yini, orol o‘yini, 3d o‘yin, sokin o‘yin, bolalar o‘yini",
+  "muqova": "",
+  "banner": "",
+  "bannerda": true,
+  "banner_matn": "Orolda o‘z qishlog‘ingizni quring.",
+  "tolov": "bepul",
+  "narx": null,
+  "brauzer_havola": "",
+  "windows_havola": "",
+  "brauzerda": true,
+  "windowsda": false,
+  "yuklab_olish": false,
+  "ochilgan": 0,
+  "tartib": 9,
+  "qoshilgan": "2026-12-25T16:03:36.302Z"
  }
 },
 {
@@ -422,6 +453,36 @@
   "raqam": "1.0",
   "yangiliklar": "",
   "chiqqan": "2026-12-25T15:33:43.153Z"
+ }
+},
+{
+ "model": "market.versiya",
+ "pk": 6,
+ "fields": {
+  "oyin": 11,
+  "raqam": "1.0",
+  "yangiliklar": "",
+  "chiqqan": "2026-12-25T16:03:36.320Z"
+ }
+},
+{
+ "model": "market.versiya",
+ "pk": 7,
+ "fields": {
+  "oyin": 3,
+  "raqam": "1.0",
+  "yangiliklar": "",
+  "chiqqan": "2026-12-25T16:03:36.329Z"
+ }
+},
+{
+ "model": "market.versiya",
+ "pk": 8,
+ "fields": {
+  "oyin": 9,
+  "raqam": "1.1",
+  "yangiliklar": "Do‘stlar bilan onlayn: bitta qishloqda 5 kishigacha\nHar kimning o‘z uyi va bog‘i, sovg‘a va tayyor gaplar\nKichik ekranda ixcham tugmalar, xabarlar o‘yinni to‘smaydi\nO‘yin internetdagi begona fayllarsiz, tezroq ochiladi",
+  "chiqqan": "2026-12-25T16:03:36.338Z"
  }
 }
 ]
