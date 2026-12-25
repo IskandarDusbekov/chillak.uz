@@ -19,9 +19,6 @@ const UPG={
 const S={coins:40,day:1,t:0,up:{},score:[0,0,0,0,0],basket:[],tut:0,motorOn:false,wins:0,bill:0,debt:0,mood:[50,50,0,50,50],plug:[0,0,0,0,0],pipe:-1,fin:[],jn:0,jv:0,cj:[0,0],box:{f:[],n:0,v:0},lp:{st:0,pts:[]},tank:0,valve:2,cart:{f:[],n:0,v:0}};
 for(const k in UPG)S.up[k]=0;
 let mode='intro',timeScale=1,shake=0,muted=false,slow=0,tool='dig';
-/* telefon tik tursa ham sahna yonlama chiziladi */
-let VW=1,VH=1,ROT=false;const APP=$('app');
-function fit(){const w=window.innerWidth,h=window.innerHeight;ROT=h>w&&matchMedia('(pointer:coarse)').matches;VW=ROT?h:w;VH=ROT?w:h;APP.style.width=VW+'px';APP.style.height=VH+'px';APP.style.transform=ROT?`translateX(${w}px) rotate(90deg)`:'';APP.classList.toggle('land',VW>VH);$('turn').classList.toggle('hide',!ROT)}
 const ptX=e=>ROT?e.clientY:e.clientX,ptY=e=>ROT?window.innerWidth-e.clientX:e.clientY;
 const KEY='ariq-v2';
 function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,...dostSaqla(),trees:TREES[ME].map(t=>[t.c,t.r,t.kind,+t.grow.toFixed(2),+t.crop.toFixed(2),+t.moist.toFixed(2)]),dug:Array.from(DUG[ME],(v,i)=>v>.5?(POOL[ME][i]?2:1):0).join(''),dec:DEC.map(d=>[d.t,d.c,d.r]),dams:ESKI?ESKI.dams:DAM.map(d=>+d.c.toFixed(2))}))}catch(e){}}
@@ -109,7 +106,7 @@ function pop(t,x,y,z){const[a,b,v]=toScr(x,y,z);if(!v)return;const e=document.cr
 function coin(n,o){S.coins+=n;pop('+'+n,o.x,1.8,o.z);snd.coin()}
 const cap=()=>[24,48,100][S.up.savat];let hudT=0;
 function hud(){const nt=S.t>=DAYLEN&&S.ended,l=Math.max(0,Math.ceil((nt?DAYLEN+NIGHT:DAYLEN)-S.t));$('day').textContent=nt?'Tun':S.day+'-kun';$('clock').textContent=(l/60|0)+':'+String(l%60).padStart(2,'0');$('coins').textContent=S.coins;$('bask').textContent=S.basket.length+'/'+cap();$('tok').classList.toggle('hide',!S.up.motor&&S.bill+S.debt<.5);$('tokv').textContent=Math.ceil(S.bill+S.debt);$('suv').classList.toggle('hide',!TNK);$('suvv').textContent=Math.round(S.tank/CAPT*100)+'%';
- const r=[0,1,2,3,4].sort((a,b)=>S.score[b]-S.score[a]||a-b);$('rank').innerHTML=r.map(i=>`<div class="${i===ME?'me':''}" title="${NAMES[i]}"><i style="background:${GCOL[i]}"></i>${i===ME?'Siz ':''}<b>${S.score[i]}</b></div>`).join('')}
+ const r=[0,1,2,3,4].sort((a,b)=>S.score[b]-S.score[a]||a-b);$('rank').innerHTML=r.map(i=>`<div class="${i===ME?'me':''}" title="${NAMES[i]}"><i style="background:${GCOL[i]}"></i>${i===ME?'Siz ':DOST&&DOST.nom&&DOST.nom[i]?`<span class="nm">${esc(DOST.nom[i])}</span> `:''}<b>${S.score[i]}</b></div>`).join('')}
 
 /* ---------- o'yinchi ---------- */
 const P={x:GX[ME]-3.4,z:zc(GX[ME]-3.4)+.6-zc(-3.4),y:0,vy:0,face:-Math.PI/2,sp:0,sw:-1,sit:false,ride:null,wash:0,inT:0};
@@ -745,13 +742,11 @@ function garden0(s){TREES[ME].length=0;DUG[ME].fill(0);POOL[ME].fill(0);[...DEC]
  else for(const[c,r,k]of[[3,1,0],[5,1,0],[3,3,1],[5,3,0]])mkTree(ME,c,r,k,{grow:1,crop:.55,moist:0,hp:.42})}
 function fresh(paint){Object.assign(S,{coins:40,day:1,t:0,score:[0,0,0,0,0],basket:[],tut:0,motorOn:false,ended:0,wins:0,bill:0,debt:0,mood:[50,50,0,50,50],pipe:-1,fin:[],jn:0,jv:0,cj:[0,0],box:{f:[],n:0,v:0},lp:{st:0,pts:[]},tank:0,valve:2,cart:{f:[],n:0,v:0}});setOut(false);drawLake();for(let g=0;g<NG;g++)setPlug(g,0);setPipe(-1);for(const k in S.up)S.up[k]=0;W.fill(0);LVL.fill(0);garden0();if(DOST){S.tut=1;S.t=0}for(const b of BOT)botGarden(b.g,0);DAM.forEach(d=>{d.c=d.g===1?1:0;d.dir=1;setDam(d)});if(paint)for(let g=0;g<NG;g++){fence(g);repaint(g)}warm()}
 function warm(){for(let i=0;i<60*50;i++)simWater(1/60)}
-const old=dostYukla(load(KEY)),v1=old?null:load('ariq-v1'),has=old&&old.dug&&old.tut>=4;
-if(has){for(const k in S)if(k in old&&k!=='up')S[k]=old[k];if(old.seen)S.seen=1;for(const k in S.up)S.up[k]=old.up[k]||0;S.motorOn=false;if(old.ended){S.day++;S.t=0;S.score=[0,0,0,0,0];S.ended=0}S.plug.forEach((t,g)=>setPlug(g,t));setPipe(S.pipe);LVL[ME]=S.up.yer;garden0(old);for(const b of BOT)botGarden(b.g,botLv());DAM.forEach((d,i)=>{d.c=old.dams[i];setDam(d)});warm();$('new').classList.remove('hide');$('tag').textContent=S.day+"-kun. Bog'ingiz sizni kutyapti."}
+const old=dostYukla(load(KEY)),v1=old?null:load('ariq-v1'),has=!window.YANGI&&old&&old.dug&&old.tut>=4;
+if(has){for(const k in S)if(k in old&&k!=='up')S[k]=old[k];if(old.seen)S.seen=1;for(const k in S.up)S.up[k]=old.up[k]||0;S.motorOn=false;if(old.ended){S.day++;S.t=0;S.score=[0,0,0,0,0];S.ended=0}S.plug.forEach((t,g)=>setPlug(g,t));setPipe(S.pipe);LVL[ME]=S.up.yer;garden0(old);for(const b of BOT)botGarden(b.g,botLv());DAM.forEach((d,i)=>{d.c=old.dams[i];setDam(d)});warm()}
 else{fresh();if(v1&&v1.coins>40)S.coins=Math.min(600,v1.coins)}
 buildTerrain();for(let g=0;g<NG;g++)fence(g);
-$('new').onclick=()=>{fresh(1);$('new').classList.add('hide');begin()};
 power();staff();drawBox();
 function begin(){snd.init();mode='play';power();staff();drawBox();setOut(!!S.up.chiqish);drawLake();if(DEC.some(d=>d.t==='lamp'&&!d.on)&&!S.debt)setTimeout(()=>toast("Ba'zi chiroqlarga tok yetmayapti, ustun qo'ying",3),1200);$('intro').classList.add('hide');$('hud').classList.remove('hide');ctgt.set(P.x,1.5,P.z);resetStick();hud();setTool('dig')}
 for(let i=0;i<12;i++)wetStep(1);ALL().forEach(drawTree);thumbs();try{QM=+localStorage.getItem('ariq-qm')||0}catch(e){}setQ([autoQ(),0,2,4][QM]);warmGPU();
-$('play').disabled=false;$('play').textContent=has?'Davom etish':"O'ynash";$('play').onclick=begin;
 requestAnimationFrame(t=>{last=t;loop(t)});

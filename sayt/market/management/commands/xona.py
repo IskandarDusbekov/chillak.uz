@@ -1,9 +1,14 @@
 import asyncio
 import os
+import signal
+from datetime import timedelta
 
 from django.core.management.base import BaseCommand
+from django.db import DatabaseError, close_old_connections
+from django.utils import timezone
 
 from market import xona
+from market.models import Qishloq
 
 MATN = {200: "OK", 400: "Bad Request", 404: "Not Found", 413: "Payload Too Large"}
 
@@ -27,6 +32,8 @@ async def ulanish(oqi, yoz):
             await yoz.drain()
             if uzil:
                 return
+    except DatabaseError:
+        close_old_connections()  # ulanish yopiladi, o'yin qayta uradi
     except (asyncio.IncompleteReadError, asyncio.LimitOverrunError, asyncio.TimeoutError, ConnectionError, ValueError):
         pass
     finally:
@@ -40,6 +47,9 @@ class Command(BaseCommand):
         parser.add_argument("manzil")
 
     def handle(self, manzil, **_):
+        # Bitta oqim: baza so'rovi 1-2 ms, kirish va saqlashdagina bo'ladi
+        os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"] = "1"
+        Qishloq.objects.filter(yangilangan__lt=timezone.now() - timedelta(days=365)).delete()
         try:
             asyncio.run(self.ishla(manzil))
         except KeyboardInterrupt:
@@ -54,5 +64,20 @@ class Command(BaseCommand):
             server = await asyncio.start_unix_server(ulanish, manzil)
             os.chmod(manzil, 0o666)
         self.stdout.write("Do'stlar xonasi ishlayapti")
-        async with server:
-            await server.serve_forever()
+        toxta = asyncio.Event()
+        if os.name != "nt":
+            asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, toxta.set)
+        while not toxta.is_set():
+            try:
+                await asyncio.wait_for(toxta.wait(), 5)
+            except asyncio.TimeoutError:
+                pass
+            self.saqla()
+        server.close()
+
+    def saqla(self):
+        close_old_connections()
+        try:
+            xona.saqla()
+        except DatabaseError as e:  # keyingi safar yana urinadi
+            self.stderr.write(f"Saqlanmadi: {e}")

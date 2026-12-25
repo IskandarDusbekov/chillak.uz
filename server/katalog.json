@@ -484,5 +484,15 @@
   "yangiliklar": "Do‘stlar bilan onlayn: bitta qishloqda 5 kishigacha\nHar kimning o‘z uyi va bog‘i, sovg‘a va tayyor gaplar\nKichik ekranda ixcham tugmalar, xabarlar o‘yinni to‘smaydi\nO‘yin internetdagi begona fayllarsiz, tezroq ochiladi",
   "chiqqan": "2026-12-25T16:03:36.338Z"
  }
+},
+{
+ "model": "market.versiya",
+ "pk": 9,
+ "fields": {
+  "oyin": 9,
+  "raqam": "1.2",
+  "yangiliklar": "Qishloq va uylaringiz doim saqlanadi, istalgan payt qaytib kirasiz\nQishloqqa kirishda o‘z uyingizni tanlaysiz, uy va darvozada ismingiz turadi\nIsm va kod uchun o‘yinning yotiq klaviaturasi\nDo‘stlar qishlog‘iga o‘yin qayta yuklanmasdan, tezroq kirish",
+  "chiqqan": "2026-12-25T16:30:32.503Z"
+ }
 }
 ]

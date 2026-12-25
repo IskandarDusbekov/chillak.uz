@@ -500,3 +500,12 @@ class Voqea(models.Model):
     soniya = models.PositiveIntegerField(default=0)
     yangilandi = models.DateTimeField("o'yin oxirgi marta ochiq ko'ringan", null=True, db_index=True)
     vaqt = models.DateTimeField(auto_now_add=True, db_index=True)
+
+
+class Qishloq(models.Model):
+    """Ariqdagi do'stlar qishlog'i. O'yin paytida market/xona.py yuritadi."""
+
+    kod = models.CharField(max_length=5, primary_key=True)
+    hovlilar = models.JSONField(default=dict)  # {o'rin: {sir, ism, b: bog'i, t: oxirgi kelgani, kirgan}}
+    ochilgan = models.DateTimeField(auto_now_add=True)
+    yangilangan = models.DateTimeField(auto_now=True, db_index=True)

@@ -1,6 +1,5 @@
 // Dunyo: relyef, ilon izi ariq, suv, o't va osmon.
 'use strict';
-const $=i=>document.getElementById(i);
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, sm=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647}, rr=(a,b)=>a+(b-a)*rnd(), RR=(a,b)=>a+(b-a)*Math.random();
 const V3=THREE.Vector3, C=h=>new THREE.Color(h);

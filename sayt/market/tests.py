@@ -20,7 +20,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from . import bot, seo, statistika, xona
-from .models import BoshQator, Hisob, Kategoriya, KirishSorovi, Oyin, Sahifa, Saqlash, Sozlama, Voqea
+from .models import BoshQator, Hisob, Kategoriya, KirishSorovi, Oyin, Qishloq, Sahifa, Saqlash, Sozlama, Voqea
 
 
 class MarketTest(TestCase):
@@ -783,11 +783,11 @@ class KatalogTest(TestCase):
         with self.settings(ESKI_OYINLAR=self.papka / "server/eski"):
             call_command("malumot_qosh", self.arxiv, stdout=io.StringIO())
             o.refresh_from_db()
-            self.assertEqual((o.versiya.raqam, o.qisqa), ("1.1", "Panelda yozilgan"))
+            self.assertEqual((o.versiya.raqam, o.qisqa), ("1.2", "Panelda yozilgan"))
             self.assertTrue((joy / "dost.js").is_file())
             self.assertEqual((self.papka / "server/eski/ariq-qoshni/index.html").read_text(), "eski")
             # Paneldan yangiroq versiya qo'yilgan bo'lsa, unga tegilmaydi
-            o.versiyalar.create(raqam="1.2")
+            o.versiyalar.create(raqam="9.9")
             (joy / "index.html").write_text("paneldan")
             call_command("malumot_qosh", self.arxiv, stdout=io.StringIO())
         self.assertEqual((joy / "index.html").read_text(), "paneldan")
@@ -855,22 +855,50 @@ class XonaTest(TestCase):
         self.assertEqual(self.sora(kod=a["kod"], orin=2, sir="x", h={"x": 9})["xato"], "topilmadi")
         # Jim qolgan odam ko'rinmaydi, boshlik boshqasiga o'tadi, joyi esa saqlanadi
         q = self.sora(**kim(b), hozir=60)
-        self.assertEqual((q["o"], q["bosh"]), ({}, b["orin"]))
+        self.assertEqual((q["o"]["2"]["y"], q["o"]["2"].get("h"), q["bosh"]), (1, None, b["orin"]))
         self.assertEqual(self.sora(**kim(a), hozir=61)["o"][str(b["orin"])]["ism"], "Vali")
 
-    def test_server_qayta_yonsa_xona_tiklanadi(self):
-        a = self.sora(a="kir", ism="Ali")
-        xona.xonalar.clear()
-        self.assertEqual(self.sora(kod=a["kod"], orin=2, sir=a["sir"])["xato"], "topilmadi")
-        self.assertEqual(self.sora(a="kir", kod=a["kod"], orin=2, sir=a["sir"])["sir"], a["sir"])
+    def test_qishloq_doim_saqlanadi(self):
+        a = self.sora(a="kir", ism="Ali", hovli=4)
+        self.assertEqual(a["orin"], 4)
+        self.sora(kod=a["kod"], orin=4, sir=a["sir"], b={"d": "11"})
+        xona.saqla()
+        self.sora(a="kir", hozir=9999)  # hamma ketgach xotiradan tushadi
+        self.assertNotIn(a["kod"], xona.xonalar)
+        # Do'sti ertasiga keladi: Alining uyi va bog'i joyida
+        b = self.sora(a="kir", kod=a["kod"], ism="Vali", hozir=90000)
+        self.assertEqual(b["orin"], 2)
+        q = self.sora(kod=b["kod"], orin=2, sir=b["sir"], hozir=90000)
+        self.assertEqual((q["o"]["4"]["ism"], q["o"]["4"]["y"], q["b"], q["ega"]), ("Ali", 1, {"4": {"d": "11"}}, 4))
+        # Ali o'z siri bilan o'z uyiga qaytadi
+        self.assertEqual(self.sora(a="kir", kod=a["kod"], sir=a["sir"], ism="Ali", hozir=90001)["orin"], 4)
+
+    def test_uy_tanlash_va_kochish(self):
+        a = self.sora(a="kir", ism="Ali", hovli=0)
+        self.assertEqual(self.sora(a="kir", kod=a["kod"], ism="Vali", hovli=0)["xato"], "hovli")
+        b = self.sora(a="kir", kod=a["kod"], ism="Vali", hovli=1)
+        kim = lambda q: {k: q[k] for k in ("kod", "orin", "sir")}  # noqa: E731
+        q = self.sora(a="kor", q=[{"kod": a["kod"], "sir": b["sir"]}, {"kod": "AAAAA"}])["q"]
+        self.assertEqual((q[0]["orin"], q[0]["ega"], q[0]["o"]["0"]), (1, 0, {"ism": "Ali", "bor": True}))
+        self.assertEqual(q[1]["xato"], "topilmadi")
+        self.assertNotIn(a["sir"], json.dumps(q))
+        # Uyni faqat qishloq egasi va faqat egasi yo'qligida bo'shata oladi
+        self.sora(**kim(b), ketkaz=0, hozir=60)
+        self.sora(**kim(a), hozir=61)
+        self.assertIn("1", self.sora(**kim(a), ketkaz=1, hozir=62)["o"])
+        self.assertNotIn("1", self.sora(**kim(a), ketkaz=1, hozir=90)["o"])
+        # Oxirgi odam ko'chsa, qishloq o'chadi
+        xona.saqla()
+        self.sora(**kim(a), ket=1, hozir=91)
+        xona.saqla()
+        self.assertFalse(Qishloq.objects.exists())
 
     def test_yomon_sorov_va_kod_taxmini(self):
-        for tana, holat in ((b"x", 400), (b"[]", 400), (b'{"h":NaN}', 400), (b'{"a":"kir","sir":"\\ud800"}', 200), (b" " * 30000, 413)):
+        for tana, holat in ((b"x", 400), (b"[]", 400), (b'{"h":NaN}', 400), (b'{"a":"\\u0000"}', 400), (b'{"a":"kir","sir":"\\ud800"}', 200), (b" " * 30000, 413)):
             self.assertIn(xona.javob(tana, "2.2.2.2", 0)[0], (holat, 400))
         javoblar = [self.sora(a="kir", kod="AAAAA")["xato"] for _ in range(21)]
         self.assertEqual((javoblar[0], javoblar[-1]), ("topilmadi", "sekin"))
         a = self.sora(a="kir")
         self.sora(**{k: a[k] for k in ("kod", "orin", "sir")}, h={"x": "a" * 5000}, e=[{"t": "a" * 5000}] * 3)
         self.assertEqual((xona.xonalar[a["kod"]]["o"][2]["h"], xona.xonalar[a["kod"]]["e"]), (None, []))
-        self.sora(a="kir", hozir=9999)
-        self.assertNotIn(a["kod"], xona.xonalar)
+        self.assertEqual(self.sora(a="kir", kod=a["kod"], ip="3.3.3.3", hovli=True)["orin"], 1)

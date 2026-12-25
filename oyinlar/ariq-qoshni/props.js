@@ -25,7 +25,7 @@ const M4=new THREE.Matrix4(),QQ=new THREE.Quaternion(),P3=new V3(),S3=new V3(),U
 const setI=(im,i,x,y,z,sx,sy=sx,sz=sx,ry=0)=>{QQ.setFromAxisAngle(UP,ry);im.setMatrixAt(i,M4.compose(P3.set(x,y,z),QQ,S3.set(sx,sy,sz)))};
 function inst(g,m,n,sh=true){const i=new THREE.InstancedMesh(g,m,n);i.castShadow=sh;i.receiveShadow=true;i.frustumCulled=false;scene.add(i);return i}
 const solids=[];const solid=(x,z,w,d)=>solids.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});
-const GCOL=['#7a5cc0','#d8432b','#ffa02e','#d64f8f','#2f7fd0'];
+// GCOL: dost-bosh.js da
 const SORI={x:GX[ME]+9.5,z:zc(GX[ME]+9.5)+.6-zc(9.5)},CART={x:GX[ME]+4,z:zc(GX[ME]+4)+.4-zc(4)},CX=JX[ME]-2.7,MOT={x:JX[ME]-3.9,z:8.4};
 const BOXP={x:GX[ME]+2.7,z:-11.6},SRC={x:GX[ME]+2.9,z:5.4};const LP={x:-93,z:zc(-93)+3.4},MF={x:JX[ME]+3.6,z:3.85};NOG.push({x:LP.x,z:LP.z,r:.9},{x:MF.x,z:MF.z,r:.6},{x:BOXP.x,z:BOXP.z,r:1.2},{x:SORI.x,z:SORI.z,r:1.7},{x:CART.x,z:CART.z,r:1.3},{x:MOT.x,z:MOT.z+.8,r:1.3});
 GX.forEach((g,i)=>NOG.push({x:g+(i%2?3:-3),z:-24,r:7.4}));

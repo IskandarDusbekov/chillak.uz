@@ -198,6 +198,7 @@ def vaqt(request, pk):
 def xona_sinov(request):
     """Kompyuterda sinash uchun. Serverda buni alohida xizmat bajaradi: manage.py xona"""
     holat, tana = xona.javob(request.body, request.META["REMOTE_ADDR"])
+    xona.saqla()
     return HttpResponse(tana, status=holat, content_type="application/json")
 
 

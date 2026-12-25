@@ -1,6 +1,6 @@
 [Unit]
 Description=Chillak do'stlar xonasi (Ariqni birga o'ynash)
-After=network.target
+After=network.target postgresql.service
 
 [Service]
 User=chillak
